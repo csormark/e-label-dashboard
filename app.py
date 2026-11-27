@@ -1177,7 +1177,7 @@ with st.expander("General Settings", expanded=True):
 
         nozzle_width = st.number_input(
             "Nozzle Width [mm]",
-            value=250 if power_type == "Cordless" else 280
+            value=250 if power_type == "Cordless" else 275
         )
 
     with c2:
