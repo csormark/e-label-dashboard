@@ -436,8 +436,7 @@ def performance_map(
         s=200,
         color="red",
         edgecolor="black",
-        zorder=10,
-        label="Current Product"
+        zorder=10
     )
 
     grade_colors = {
@@ -532,8 +531,7 @@ def sound_map(
         marker="X",
         s=250,
         edgecolor="black",
-        zorder=10,
-        label="Current Product",
+        zorder=10
     )
 
     # Grade labels
@@ -2172,7 +2170,7 @@ st.markdown(
 
 st.info(
     """
-    Version 1.0.1 | Last updated: 2026-10-23
+    Version 1.0.2 | Last updated: 2026-11-23
 
     Author: CS
     """
