@@ -2557,6 +2557,24 @@ else:
     )
 
 st.divider()
+
+st.subheader("Summary of Results")
+
+st.markdown(
+    f"""
+**Energy Efficiency Index (EEI):** {eei:.1f}
+
+**Annual Energy Consumption (AE):** {ae:.1f} kWh/a
+
+**Carpet Cleaning Performance:** {cp_carpet:.1f} ({carpet_class})
+
+**Hard Floor Cleaning Performance:** {cp_hardfloor:.1f} ({hardfloor_class})
+
+**Sound Power:** {sound_value:.1f} dBA ({sound_class})
+
+**CP Factor:** {cp_factor:.6f}
+"""
+)
 # =====================================================
 # TRACK MODEL INFORMATION
 # =====================================================
@@ -2969,27 +2987,9 @@ st.download_button(
 
 st.divider()
 
-st.subheader("Summary of Results")
-
-st.markdown(
-    f"""
-**Energy Efficiency Index (EEI):** {eei:.1f}
-
-**Annual Energy Consumption (AE):** {ae:.1f} kWh/a
-
-**Carpet Cleaning Performance:** {cp_carpet:.1f} ({carpet_class})
-
-**Hard Floor Cleaning Performance:** {cp_hardfloor:.1f} ({hardfloor_class})
-
-**Sound Power:** {sound_value:.1f} dBA ({sound_class})
-
-**CP Factor:** {cp_factor:.6f}
-"""
-)
-
 st.info(
     """
-    Version 1.0.2 | Last updated: 2026-11-23
+    Version 1.1.1 | Last updated: 2026-12-02
 
     Author: CS
     """
