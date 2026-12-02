@@ -1,12 +1,14 @@
 __pycache__/
 *.pyc
-.streamlit/
 
-# Generated report images
-eei_scale.png
-carpet_map.png
-hardfloor_map.png
-sound_map.png
+.venv/
+venv/
 
-# VS Code
-.vscode/
+.eei_scale.png
+.carpet_map.png
+.hardfloor_map.png
+.sound_map.png
+
+*.pdf
+
+.DS_Store
