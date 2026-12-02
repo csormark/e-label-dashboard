@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.streamlit/
+
+# Generated report images
+eei_scale.png
+carpet_map.png
+hardfloor_map.png
+sound_map.png
+
+# VS Code
+.vscode/
