@@ -1413,6 +1413,8 @@ defaults = {
     "loaded_track_model": None,
 
     "model_just_loaded": False,
+
+    "shared_database": [],
 }
 
 for key, value in defaults.items():
@@ -2850,24 +2852,20 @@ if st.button(
     # Load database
     # -------------------------------
 
-    file_name = "TrackModelDatabase.json"
-
-    if os.path.exists(file_name):
-
-        with open(file_name, "r") as f:
-
-            track_models = json.load(f)
-
-    else:
-
-        track_models = []
+    track_models = st.session_state.get(
+        "shared_database",
+        []
+    )
 
     # -------------------------------
     # Add model
     # -------------------------------
 
     track_models.append(track_model)
-
+    
+    st.session_state[
+    "shared_database"
+    ] = track_models
     # -------------------------------
     # Save database
     # -------------------------------
@@ -2885,6 +2883,89 @@ if st.button(
         f"{track_model['track_model']} "
         f"{track_model['revision']}"
     )
+
+st.divider()
+
+st.subheader(
+    "Database Management"
+)
+
+st.subheader("Database")
+
+st.link_button(
+    "📁 Open SharePoint Database Folder",
+    "https://electrolux.sharepoint.com/sites/EnergyLabelECODesignforVacuumCleaners/Shared%20Documents/Main%20site/EEI%20Dashboard"
+)
+
+uploaded_db = st.file_uploader(
+    "Load Track Model Database",
+    type=["json"]
+)
+
+
+if (
+
+    uploaded_db
+
+    and
+
+    len(
+        st.session_state[
+            "shared_database"
+        ]
+    ) == 0
+
+):
+
+    track_models = json.load(
+        uploaded_db
+    )
+
+    st.session_state[
+        "shared_database"
+    ] = track_models
+
+    st.success(
+        "Database loaded."
+    )
+if len(
+    st.session_state[
+        "shared_database"
+    ]
+) > 0:
+
+    st.success(
+        f"Database loaded: "
+        f"{len(st.session_state['shared_database'])} "
+        f"Track Models"
+    )
+
+
+database_json = json.dumps(
+
+    st.session_state.get(
+        "shared_database",
+        []
+    ),
+
+    indent=4
+)
+
+st.download_button(
+
+    label=
+    "💾 Download Updated Database",
+
+    data=database_json,
+
+    file_name=
+    "TrackModelDatabase.json",
+
+    mime=
+    "application/json",
+
+    use_container_width=True,
+)
 
 st.divider()
 

@@ -45,35 +45,100 @@ st.title("Track Model Database")
 # DATABASE
 # =====================================================
 
-file_name = "TrackModelDatabase.json"
+track_models = st.session_state.get(
+    "shared_database",
+    []
+)
 
-if os.path.exists(file_name):
+if len(track_models) > 0:
 
-    with open(file_name, "r") as f:
-        track_models = json.load(f)
+    loaded_model = st.session_state.loaded_track_model
 
-    if len(track_models) > 0:
+    loaded_name = None
 
-        loaded_model = st.session_state.loaded_track_model
+    if loaded_model:
+        loaded_name = loaded_model.get(
+            "track_model",
+            ""
+        )
 
-        loaded_name = None
+    summary_rows = []
 
-        if loaded_model:
-            loaded_name = loaded_model.get(
-                "track_model",
-                ""
-            )
+    for tm in track_models:
 
-        summary_rows = []
+        summary_rows.append({
 
-        for tm in track_models:
+            "Loaded":
+                "✅"
+                if tm.get("track_model") == loaded_name
+                else "",
 
-            summary_rows.append({
+            "Track Model":
+                tm.get("track_model", ""),
 
-                "Loaded":
-                    "✅"
-                    if tm.get("track_model") == loaded_name
-                    else "",
+            "Platform":
+                tm.get("platform", ""),
+
+            "Status":
+                tm.get("status", ""),
+
+            "EEI":
+                tm["results"]["energy_grade"],
+
+            "Carpet":
+                tm["results"]["carpet_grade"],
+
+            "Hard Floor":
+                tm["results"]["hardfloor_grade"],
+
+            "Sound":
+                tm["results"]["sound_grade"],
+
+            "Revision":
+                tm.get("revision", ""),
+
+            "Created":
+                tm.get("created", ""),
+
+            "Comments":
+                tm.get("comments", ""),
+        })
+
+    df = pd.DataFrame(summary_rows)
+
+    st.dataframe(
+        df.style.map(
+            grade_background,
+            subset=[
+                "EEI",
+                "Carpet",
+                "Hard Floor",
+                "Sound"
+            ]
+        ),
+        hide_index=True,
+        use_container_width=True,
+    )
+
+    st.markdown("---")
+
+    st.subheader("Track Model Details")
+
+    for i, tm in enumerate(track_models):
+
+        with st.expander(
+            f"{tm['track_model']} | "
+            f"{tm['revision']} | "
+            f"{tm['status']}"
+        ):
+
+            # =================================================
+            # METADATA
+            # =================================================
+
+            st.markdown("### Metadata")
+
+            metadata = {
 
                 "Track Model":
                     tm.get("track_model", ""),
@@ -81,327 +146,260 @@ if os.path.exists(file_name):
                 "Platform":
                     tm.get("platform", ""),
 
-                "Status":
-                    tm.get("status", ""),
+                "Motor Fan Unit":
+                    tm.get("motor_fan_unit", ""),
 
-                "EEI":
-                    tm["results"]["energy_grade"],
+                "Nozzle":
+                    tm.get("nozzle", ""),
 
-                "Carpet":
-                    tm["results"]["carpet_grade"],
+                "Power Regulation":
+                    tm.get("power_regulation", ""),
 
-                "Hard Floor":
-                    tm["results"]["hardfloor_grade"],
+                "HBT System":
+                    tm.get("hbt_system", ""),
 
-                "Sound":
-                    tm["results"]["sound_grade"],
+                "Bag / Separation System":
+                    tm.get(
+                        "bag_separation_system",
+                        ""
+                    ),
+
+                "Filter":
+                    tm.get("filter", ""),
+
+                "Battery Pack":
+                    tm.get("battery_pack", ""),
+
+                "Charger":
+                    tm.get("charger", ""),
 
                 "Revision":
                     tm.get("revision", ""),
+
+                "Status":
+                    tm.get("status", ""),
 
                 "Created":
                     tm.get("created", ""),
 
                 "Comments":
-                    tm.get("comments", ""),
-            })
+                    tm.get("comments", "")
+            }
 
-        df = pd.DataFrame(summary_rows)
+            metadata_df = pd.DataFrame(
+                metadata.items(),
+                columns=["Parameter", "Value"]
+            )
 
-        st.dataframe(
-            df.style.map(
-                grade_background,
-                subset=[
+            st.dataframe(
+                metadata_df,
+                hide_index=True,
+                use_container_width=True
+            )
+
+            # =================================================
+            # RESULTS
+            # =================================================
+
+            st.markdown("### Results")
+
+            results = tm.get("results", {})
+
+            results_rows = [
+
+                [
+                    "EEI Grade",
+                    results.get(
+                        "energy_grade",
+                        ""
+                    )
+                ],
+
+                [
+                    "Carpet Grade",
+                    results.get(
+                        "carpet_grade",
+                        ""
+                    )
+                ],
+
+                [
+                    "Hard Floor Grade",
+                    results.get(
+                        "hardfloor_grade",
+                        ""
+                    )
+                ],
+
+                [
+                    "Sound Grade",
+                    results.get(
+                        "sound_grade",
+                        ""
+                    )
+                ],
+
+                [
                     "EEI",
-                    "Carpet",
-                    "Hard Floor",
-                    "Sound"
+                    round(
+                        results.get("eei", 0),
+                        1
+                    )
+                ],
+
+                [
+                    "AE",
+                    round(
+                        results.get("ae", 0),
+                        1
+                    )
+                ],
+
+                [
+                    "CP Carpet",
+                    round(
+                        results.get(
+                            "cp_carpet",
+                            0
+                        ),
+                        1
+                    )
+                ],
+
+                [
+                    "CP Hard Floor",
+                    round(
+                        results.get(
+                            "cp_hardfloor",
+                            0
+                        ),
+                        1
+                    )
+                ],
+
+                [
+                    "CP Factor",
+                    round(
+                        results.get(
+                            "cp_factor",
+                            0
+                        ),
+                        6
+                    )
+                ],
+            ]
+
+            results_df = pd.DataFrame(
+                results_rows,
+                columns=["Metric", "Value"]
+            )
+
+            st.dataframe(
+                results_df,
+                hide_index=True,
+                use_container_width=True
+            )
+
+            # =================================================
+            # INPUTS
+            # =================================================
+
+            st.markdown("### Inputs")
+
+            inputs = tm.get(
+                "inputs",
+                {}
+            )
+
+            inputs_df = pd.DataFrame(
+                inputs.items(),
+                columns=[
+                    "Parameter",
+                    "Value"
                 ]
-            ),
-            hide_index=True,
-            use_container_width=True,
-        )
+            )
 
-        st.markdown("---")
+            st.dataframe(
+                inputs_df,
+                hide_index=True,
+                use_container_width=True
+            )
 
-        st.subheader("Track Model Details")
+            # =================================================
+            # COMMENTS
+            # =================================================
 
-        for i, tm in enumerate(track_models):
+            comments = tm.get(
+                "comments",
+                ""
+            )
 
-            with st.expander(
-                f"{tm['track_model']} | "
-                f"{tm['revision']} | "
-                f"{tm['status']}"
+            if comments:
+
+                st.markdown(
+                    "### Comments"
+                )
+
+                st.write(
+                    comments
+                )
+
+            # =================================================
+            # LOAD
+            # =================================================
+
+            if st.button(
+                "Load Track Model",
+                key=f"load_{i}"
             ):
 
-                # =================================================
-                # METADATA
-                # =================================================
+                st.session_state[
+                    "loaded_track_model"
+                ] = tm
 
-                st.markdown("### Metadata")
+                st.session_state[
+                    "model_just_loaded"
+                ] = True
 
-                metadata = {
-
-                    "Track Model":
-                        tm.get("track_model", ""),
-
-                    "Platform":
-                        tm.get("platform", ""),
-
-                    "Motor Fan Unit":
-                        tm.get("motor_fan_unit", ""),
-
-                    "Nozzle":
-                        tm.get("nozzle", ""),
-
-                    "Power Regulation":
-                        tm.get("power_regulation", ""),
-
-                    "HBT System":
-                        tm.get("hbt_system", ""),
-
-                    "Bag / Separation System":
-                        tm.get(
-                            "bag_separation_system",
-                            ""
-                        ),
-
-                    "Filter":
-                        tm.get("filter", ""),
-
-                    "Battery Pack":
-                        tm.get("battery_pack", ""),
-
-                    "Charger":
-                        tm.get("charger", ""),
-
-                    "Revision":
-                        tm.get("revision", ""),
-
-                    "Status":
-                        tm.get("status", ""),
-
-                    "Created":
-                        tm.get("created", ""),
-
-                    "Comments":
-                        tm.get("comments", "")
-                }
-
-                metadata_df = pd.DataFrame(
-                    metadata.items(),
-                    columns=["Parameter", "Value"]
+                st.success(
+                    f"Loaded {tm['track_model']}"
                 )
 
-                st.dataframe(
-                    metadata_df,
-                    hide_index=True,
-                    use_container_width=True
-                )
+                st.rerun()
 
-                # =================================================
-                # RESULTS
-                # =================================================
+            # =================================================
+            # DELETE
+            # =================================================
 
-                st.markdown("### Results")
+            if st.button(
+                "🗑 Delete Track Model",
+                key=f"delete_{i}"
+            ):
 
-                results = tm.get("results", {})
+                track_models.pop(i)
 
-                results_rows = [
+                with open(
+                    file_name,
+                    "w"
+                ) as f:
 
-                    [
-                        "EEI Grade",
-                        results.get(
-                            "energy_grade",
-                            ""
-                        )
-                    ],
-
-                    [
-                        "Carpet Grade",
-                        results.get(
-                            "carpet_grade",
-                            ""
-                        )
-                    ],
-
-                    [
-                        "Hard Floor Grade",
-                        results.get(
-                            "hardfloor_grade",
-                            ""
-                        )
-                    ],
-
-                    [
-                        "Sound Grade",
-                        results.get(
-                            "sound_grade",
-                            ""
-                        )
-                    ],
-
-                    [
-                        "EEI",
-                        round(
-                            results.get("eei", 0),
-                            1
-                        )
-                    ],
-
-                    [
-                        "AE",
-                        round(
-                            results.get("ae", 0),
-                            1
-                        )
-                    ],
-
-                    [
-                        "CP Carpet",
-                        round(
-                            results.get(
-                                "cp_carpet",
-                                0
-                            ),
-                            1
-                        )
-                    ],
-
-                    [
-                        "CP Hard Floor",
-                        round(
-                            results.get(
-                                "cp_hardfloor",
-                                0
-                            ),
-                            1
-                        )
-                    ],
-
-                    [
-                        "CP Factor",
-                        round(
-                            results.get(
-                                "cp_factor",
-                                0
-                            ),
-                            6
-                        )
-                    ],
-                ]
-
-                results_df = pd.DataFrame(
-                    results_rows,
-                    columns=["Metric", "Value"]
-                )
-
-                st.dataframe(
-                    results_df,
-                    hide_index=True,
-                    use_container_width=True
-                )
-
-                # =================================================
-                # INPUTS
-                # =================================================
-
-                st.markdown("### Inputs")
-
-                inputs = tm.get(
-                    "inputs",
-                    {}
-                )
-
-                inputs_df = pd.DataFrame(
-                    inputs.items(),
-                    columns=[
-                        "Parameter",
-                        "Value"
-                    ]
-                )
-
-                st.dataframe(
-                    inputs_df,
-                    hide_index=True,
-                    use_container_width=True
-                )
-
-                # =================================================
-                # COMMENTS
-                # =================================================
-
-                comments = tm.get(
-                    "comments",
-                    ""
-                )
-
-                if comments:
-
-                    st.markdown(
-                        "### Comments"
+                    json.dump(
+                        track_models,
+                        f,
+                        indent=4
                     )
 
-                    st.write(
-                        comments
-                    )
+                st.success(
+                    "Track Model deleted."
+                )
 
-                # =================================================
-                # LOAD
-                # =================================================
+                st.rerun()
 
-                if st.button(
-                    "Load Track Model",
-                    key=f"load_{i}"
-                ):
+            else:
 
-                    st.session_state[
-                        "loaded_track_model"
-                    ] = tm
-
-                    st.session_state[
-                        "model_just_loaded"
-                    ] = True
-
-                    st.success(
-                        f"Loaded {tm['track_model']}"
-                    )
-
-                    st.rerun()
-
-                # =================================================
-                # DELETE
-                # =================================================
-
-                if st.button(
-                    "🗑 Delete Track Model",
-                    key=f"delete_{i}"
-                ):
-
-                    track_models.pop(i)
-
-                    with open(
-                        file_name,
-                        "w"
-                    ) as f:
-
-                        json.dump(
-                            track_models,
-                            f,
-                            indent=4
-                        )
-
-                    st.success(
-                        "Track Model deleted."
-                    )
-
-                    st.rerun()
-
-    else:
-
-        st.info(
-            "No Track Models saved yet."
-        )
+                st.info(
+                    "No Track Models saved yet."
+                )
 
 else:
 

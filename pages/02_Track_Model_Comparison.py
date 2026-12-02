@@ -36,19 +36,18 @@ st.title("Track Model Comparison")
 # LOAD DATABASE
 # =====================================================
 
-file_name = "TrackModelDatabase.json"
+track_models = st.session_state.get(
+    "shared_database",
+    []
+)
 
-if not os.path.exists(file_name):
+if len(track_models) == 0:
 
     st.info(
-        "No Track Model database found."
+        "No Track Model Database loaded."
     )
 
     st.stop()
-
-with open(file_name, "r") as f:
-
-    track_models = json.load(f)
 
 if len(track_models) < 2:
 
@@ -57,6 +56,7 @@ if len(track_models) < 2:
     )
 
     st.stop()
+
 
 # =====================================================
 # MODEL SELECTION
