@@ -41,6 +41,14 @@ def grade_background(val):
 
 st.title("Track Model Database")
 
+st.info(
+    """
+    Use the Dashboard page to load and update the database.
+    The Database page is intended for browsing, loading,
+    deleting and reviewing Track Models.
+    """
+)
+
 # =====================================================
 # DATABASE
 # =====================================================
@@ -57,79 +65,189 @@ if len(track_models) > 0:
     loaded_name = None
 
     if loaded_model:
+
         loaded_name = loaded_model.get(
             "track_model",
             ""
         )
 
+    # -----------------------------------------
+    # FILTERS
+    # -----------------------------------------
+
+    show_latest_only = st.checkbox(
+        "Show latest revisions only",
+        value=True
+    )
+
+    display_models = track_models
+
+    if show_latest_only:
+
+        latest_models = {}
+
+        for tm in track_models:
+
+            model_name = tm.get(
+                "track_model",
+                ""
+            )
+
+            revision = tm.get(
+                "revision",
+                "R1"
+            )
+
+            revision_number = 1
+
+            try:
+
+                revision_number = int(
+                    revision.replace("R", "")
+                )
+
+            except:
+
+                pass
+
+            if (
+
+                model_name not in latest_models
+
+                or
+
+                revision_number
+                >
+                latest_models[
+                    model_name
+                ][0]
+
+            ):
+
+                latest_models[
+                    model_name
+                ] = (
+
+                    revision_number,
+
+                    tm
+
+                )
+
+        display_models = [
+
+            item[1]
+
+            for item in latest_models.values()
+
+        ]
+
+    # -----------------------------------------
+    # SUMMARY TABLE
+    # -----------------------------------------
+
     summary_rows = []
 
-    for tm in track_models:
+    for tm in display_models:
 
         summary_rows.append({
 
             "Loaded":
-                "✅"
-                if tm.get("track_model") == loaded_name
-                else "",
+
+            "📂"
+
+            if tm.get("track_model") == loaded_name
+
+            else "",
 
             "Track Model":
-                tm.get("track_model", ""),
+
+            tm.get("track_model", ""),
 
             "Platform":
-                tm.get("platform", ""),
+
+            tm.get("platform", ""),
 
             "Status":
-                tm.get("status", ""),
+
+            tm.get("status", ""),
 
             "EEI":
-                tm["results"]["energy_grade"],
+
+            tm["results"]["energy_grade"],
 
             "Carpet":
-                tm["results"]["carpet_grade"],
+
+            tm["results"]["carpet_grade"],
 
             "Hard Floor":
-                tm["results"]["hardfloor_grade"],
+
+            tm["results"]["hardfloor_grade"],
 
             "Sound":
-                tm["results"]["sound_grade"],
+
+            tm["results"]["sound_grade"],
 
             "Revision":
-                tm.get("revision", ""),
+
+            tm.get("revision", ""),
 
             "Created":
-                tm.get("created", ""),
+
+            tm.get("created", ""),
 
             "Comments":
-                tm.get("comments", ""),
+
+            tm.get("comments", ""),
+
         })
 
     df = pd.DataFrame(summary_rows)
 
     st.dataframe(
+
         df.style.map(
+
             grade_background,
+
             subset=[
+
                 "EEI",
+
                 "Carpet",
+
                 "Hard Floor",
+
                 "Sound"
+
             ]
+
         ),
+
         hide_index=True,
+
         use_container_width=True,
+
     )
 
     st.markdown("---")
 
     st.subheader("Track Model Details")
 
-    for i, tm in enumerate(track_models):
+    # -----------------------------------------
+    # MODEL DETAILS
+    # -----------------------------------------
+
+    for i, tm in enumerate(display_models):
 
         with st.expander(
+
             f"{tm['track_model']} | "
+
             f"{tm['revision']} | "
+
             f"{tm['status']}"
+
         ):
 
             # =================================================
@@ -141,49 +259,50 @@ if len(track_models) > 0:
             metadata = {
 
                 "Track Model":
-                    tm.get("track_model", ""),
+                tm.get("track_model", ""),
 
                 "Platform":
-                    tm.get("platform", ""),
+                tm.get("platform", ""),
 
                 "Motor Fan Unit":
-                    tm.get("motor_fan_unit", ""),
+                tm.get("motor_fan_unit", ""),
 
                 "Nozzle":
-                    tm.get("nozzle", ""),
+                tm.get("nozzle", ""),
 
                 "Power Regulation":
-                    tm.get("power_regulation", ""),
+                tm.get("power_regulation", ""),
 
                 "HBT System":
-                    tm.get("hbt_system", ""),
+                tm.get("hbt_system", ""),
 
                 "Bag / Separation System":
-                    tm.get(
-                        "bag_separation_system",
-                        ""
-                    ),
+                tm.get(
+                    "bag_separation_system",
+                    ""
+                ),
 
                 "Filter":
-                    tm.get("filter", ""),
+                tm.get("filter", ""),
 
                 "Battery Pack":
-                    tm.get("battery_pack", ""),
+                tm.get("battery_pack", ""),
 
                 "Charger":
-                    tm.get("charger", ""),
+                tm.get("charger", ""),
 
                 "Revision":
-                    tm.get("revision", ""),
+                tm.get("revision", ""),
 
                 "Status":
-                    tm.get("status", ""),
+                tm.get("status", ""),
 
                 "Created":
-                    tm.get("created", ""),
+                tm.get("created", ""),
 
                 "Comments":
-                    tm.get("comments", "")
+                tm.get("comments", "")
+
             }
 
             metadata_df = pd.DataFrame(
@@ -203,90 +322,82 @@ if len(track_models) > 0:
 
             st.markdown("### Results")
 
-            results = tm.get("results", {})
+            results = tm.get(
+                "results",
+                {}
+            )
 
             results_rows = [
 
-                [
-                    "EEI Grade",
-                    results.get(
-                        "energy_grade",
-                        ""
-                    )
-                ],
+                ["EEI Grade",
+                 results.get(
+                     "energy_grade",
+                     ""
+                 )],
 
-                [
-                    "Carpet Grade",
-                    results.get(
-                        "carpet_grade",
-                        ""
-                    )
-                ],
+                ["Carpet Grade",
+                 results.get(
+                     "carpet_grade",
+                     ""
+                 )],
 
-                [
-                    "Hard Floor Grade",
-                    results.get(
-                        "hardfloor_grade",
-                        ""
-                    )
-                ],
+                ["Hard Floor Grade",
+                 results.get(
+                     "hardfloor_grade",
+                     ""
+                 )],
 
-                [
-                    "Sound Grade",
-                    results.get(
-                        "sound_grade",
-                        ""
-                    )
-                ],
+                ["Sound Grade",
+                 results.get(
+                     "sound_grade",
+                     ""
+                 )],
 
-                [
-                    "EEI",
-                    round(
-                        results.get("eei", 0),
-                        1
-                    )
-                ],
+                ["EEI",
+                 round(
+                     results.get(
+                         "eei",
+                         0
+                     ),
+                     1
+                 )],
 
-                [
-                    "AE",
-                    round(
-                        results.get("ae", 0),
-                        1
-                    )
-                ],
+                ["AE",
+                 round(
+                     results.get(
+                         "ae",
+                         0
+                     ),
+                     1
+                 )],
 
-                [
-                    "CP Carpet",
-                    round(
-                        results.get(
-                            "cp_carpet",
-                            0
-                        ),
-                        1
-                    )
-                ],
+                ["CP Carpet",
+                 round(
+                     results.get(
+                         "cp_carpet",
+                         0
+                     ),
+                     1
+                 )],
 
-                [
-                    "CP Hard Floor",
-                    round(
-                        results.get(
-                            "cp_hardfloor",
-                            0
-                        ),
-                        1
-                    )
-                ],
+                ["CP Hard Floor",
+                 round(
+                     results.get(
+                         "cp_hardfloor",
+                         0
+                     ),
+                     1
+                 )],
 
-                [
-                    "CP Factor",
-                    round(
-                        results.get(
-                            "cp_factor",
-                            0
-                        ),
-                        6
-                    )
-                ],
+                ["CP Factor",
+                 round(
+                     results.get(
+                         "cp_factor",
+                         0
+                     ),
+                     6
+                 )],
+
             ]
 
             results_df = pd.DataFrame(
@@ -312,7 +423,10 @@ if len(track_models) > 0:
             )
 
             inputs_df = pd.DataFrame(
-                inputs.items(),
+                [
+                    [k, str(v)]
+                    for k, v in inputs.items()
+                ],
                 columns=[
                     "Parameter",
                     "Value"
@@ -349,8 +463,11 @@ if len(track_models) > 0:
             # =================================================
 
             if st.button(
+
                 "Load Track Model",
+
                 key=f"load_{i}"
+
             ):
 
                 st.session_state[
@@ -372,22 +489,18 @@ if len(track_models) > 0:
             # =================================================
 
             if st.button(
+
                 "🗑 Delete Track Model",
+
                 key=f"delete_{i}"
+
             ):
 
-                track_models.pop(i)
+                track_models.remove(tm)
 
-                with open(
-                    file_name,
-                    "w"
-                ) as f:
-
-                    json.dump(
-                        track_models,
-                        f,
-                        indent=4
-                    )
+                st.session_state[
+                    "shared_database"
+                ] = track_models
 
                 st.success(
                     "Track Model deleted."
@@ -395,14 +508,78 @@ if len(track_models) > 0:
 
                 st.rerun()
 
-            else:
-
-                st.info(
-                    "No Track Models saved yet."
-                )
-
 else:
 
     st.info(
-        "No Track Model database found."
+        "No Track Models loaded."
     )
+
+st.subheader(
+    "Database Management"
+)
+
+st.subheader("Database")
+
+st.link_button(
+    "📁 Open SharePoint Database Folder",
+    "https://electrolux.sharepoint.com/sites/EnergyLabelECODesignforVacuumCleaners/Shared%20Documents/Main%20site/EEI%20Dashboard"
+)
+
+uploaded_db = st.file_uploader(
+    "Load Track Model Database",
+    type=["json"]
+)
+
+
+if (
+
+    uploaded_db
+
+    and
+
+    len(
+        st.session_state[
+            "shared_database"
+        ]
+    ) == 0
+
+):
+
+    track_models = json.load(
+        uploaded_db
+    )
+
+    st.session_state[
+        "shared_database"
+    ] = track_models
+
+    st.rerun()
+
+    
+database_json = json.dumps(
+
+    st.session_state.get(
+        "shared_database",
+        []
+    ),
+
+    indent=4
+)
+
+st.download_button(
+
+    label=
+    "💾 Download Updated Database",
+
+    data=database_json,
+
+    file_name=
+    "TrackModelDatabase.json",
+
+    mime=
+    "application/json",
+
+    use_container_width=True,
+)
+
+st.divider()

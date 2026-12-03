@@ -1691,6 +1691,369 @@ if (
 
 st.title("Vacuum Cleaner E-Label Dashboard")
 
+if len(
+
+    st.session_state.get(
+        "shared_database",
+        []
+    )
+
+) > 0:
+
+    st.success(
+
+        f"Database loaded: "
+
+        f"{len(st.session_state['shared_database'])} "
+
+        f"Track Models"
+
+    )
+
+with st.expander(
+    "📖 User Guide",
+    expanded=False
+):
+
+    st.markdown(
+        """
+# Vacuum Cleaner E-Label Dashboard User Guide
+
+## Overview
+
+The E-Label Dashboard allows users to:
+
+- Create Track Models
+- Save new Track Model revisions
+- Compare Track Models
+- Generate PDF reports
+- Share a common database with the team via SharePoint
+
+The system uses a shared database file:
+
+`TrackModelDatabase.json`
+
+stored in the team's SharePoint folder.
+
+---
+
+## Database Workflow
+
+### Step 1: Open the SharePoint Folder
+
+Click:
+
+**📁 Open SharePoint Database Folder**
+
+or navigate directly to:
+
+**Energy Label & ECO Design for Vacuum Cleaners**
+→ **Main Site**
+→ **EEI Dashboard**
+
+---
+
+### Step 2: Download the Latest Database
+
+Download:
+
+`TrackModelDatabase.json`
+
+from SharePoint.
+
+Always start by downloading the latest version before making changes.
+
+---
+
+### Step 3: Load the Database
+
+In the Dashboard, scroll to:
+
+**Database Management**
+
+Select:
+
+**Load Track Model Database**
+
+and upload:
+
+`TrackModelDatabase.json`
+
+The following message confirms that the database has been loaded successfully:
+
+`Database loaded: X Track Models`
+
+---
+
+## Creating a New Track Model
+
+Enter the Track Model information:
+
+### Metadata
+
+- Track Model Name
+- Platform
+- Nozzle
+- Power Regulation
+- Motor Fan Unit
+- HBT System
+- Bag / Separation System
+- Filter
+- Battery Pack
+- Charger
+- Status
+- Comments
+
+### Technical Parameters
+
+Configure:
+
+- Product Type
+- Cleaner Category
+- Nozzle Width
+- Maintenance Power
+- DCPM Power
+- Battery Efficiency
+- Charger Efficiency
+- Carpet Performance
+- Hard Floor Performance
+- Sound Performance
+
+Review the calculated:
+
+- EEI
+- Energy Class
+- Carpet Grade
+- Hard Floor Grade
+- Sound Grade
+
+Click:
+
+**Save Track Model**
+
+The Track Model is added to the loaded database.
+
+---
+
+## Loading an Existing Track Model
+
+Open:
+
+**Track Model Database**
+
+Locate the desired Track Model.
+
+Click:
+
+**Load Track Model**
+
+The Track Model becomes the active model and all metadata and input values are loaded into the Dashboard.
+
+The active Track Model is indicated by:
+
+`📂`
+
+in the database table.
+
+---
+
+## Creating a New Revision
+
+Load an existing Track Model.
+
+Modify:
+
+- Components
+- Input parameters
+- Performance values
+- Metadata
+- Comments
+
+Click:
+
+**Save New Revision**
+
+A new revision will automatically be created:
+
+- R1 → R2
+- R2 → R3
+- R3 → R4
+
+The previous revision remains unchanged and available in the database.
+
+---
+
+## Comparing Track Models
+
+Open:
+
+**Track Model Comparison**
+
+Select:
+
+- Model A
+- Model B
+
+The comparison page displays:
+
+- Metadata
+- Results
+- Input Parameters
+- Calculated Differences
+
+Use the comparison page to evaluate design changes, performance improvements and trade-offs between Track Models or revisions.
+
+---
+
+## Using the Latest Revision Filter
+
+Navigate to:
+
+**Track Model Database**
+
+Enable:
+
+**Show latest revisions only**
+
+When enabled:
+
+Putting R1
+Putting R2
+Putting R3
+
+will be displayed as:
+
+Putting R3
+
+Disable the filter to view the complete revision history.
+
+---
+
+## Generating PDF Reports
+
+Load or create a Track Model.
+
+Navigate to:
+
+**Export**
+
+Click:
+
+**📄 Download PDF Report**
+
+The generated PDF contains:
+
+- Track Model metadata
+- Input parameters
+- EEI assessment
+- Performance results
+- Grade classifications
+- Carpet performance map
+- Hard Floor performance map
+- Sound map (General Purpose cleaners)
+
+---
+
+## Saving Changes Back to the Team Database
+
+After creating or modifying Track Models:
+
+Click:
+
+**💾 Download Updated Database**
+
+This downloads the current version of:
+
+`TrackModelDatabase.json`
+
+including all newly created Track Models and revisions.
+
+---
+
+## Updating the Database on SharePoint
+
+Navigate to:
+
+**EEI Dashboard**
+
+in SharePoint.
+
+Replace the existing:
+
+`TrackModelDatabase.json`
+
+with the downloaded version.
+
+This makes the latest Track Models available to the rest of the team.
+
+---
+
+## Recommended Workflow
+
+### Before Starting Work
+
+1. Open SharePoint
+2. Download the latest database
+3. Load the database into the Dashboard
+
+### During Development
+
+1. Load or create a Track Model
+2. Modify parameters
+3. Save a new revision when appropriate
+4. Compare revisions if needed
+5. Generate PDF reports if required
+
+### When Finished
+
+1. Download the updated database
+2. Upload the updated database to SharePoint
+3. Inform the team if significant changes have been added
+
+---
+
+## Important Notes
+
+### Always Work From The Latest Database
+
+Always download the latest database from SharePoint before beginning work.
+
+This minimizes the risk of overwriting another user's revisions.
+
+### Always Upload Updated Databases
+
+Saving a Track Model only updates the database loaded into the current browser session.
+
+Changes are not shared with other users until the updated database file is uploaded back to SharePoint.
+
+### Avoid Simultaneous Editing
+
+If multiple users download the database and make changes simultaneously:
+
+User A downloads database
+↓
+User B downloads database
+↓
+User A uploads updated database
+↓
+User B uploads older version later
+
+User B's upload will overwrite User A's changes.
+
+When multiple team members are actively working, coordinate ownership of the database file to avoid conflicts.
+
+### Revision Best Practice
+
+Create a new revision whenever:
+
+- Components change
+- Performance data changes
+- Test results change
+- EEI calculations change
+
+Do not overwrite an existing revision. Use the revision history to preserve design evolution and learning.
+        """
+    )
 
 if st.session_state.loaded_track_model:
 
@@ -2833,15 +3196,41 @@ else:
 # TRACK MODEL
 # =====================================================
 
+database_loaded = len(
+
+    st.session_state.get(
+        "shared_database",
+        []
+    )
+
+) > 0
+
 button_text = (
+
     "Save New Revision"
+
     if st.session_state.loaded_track_model
+
     else "Save Track Model"
+
 )
 
+if not database_loaded:
+
+    st.warning(
+
+        "Load a Track Model Database from the Database page before saving Track Models."
+
+    )
+
 if st.button(
+
     button_text,
-    key="save_track_model"
+
+    key="save_track_model",
+
+    disabled=not database_loaded
+
 ):
 
     # -------------------------------
@@ -2855,6 +3244,9 @@ if st.button(
         revision = next_revision(
             loaded["revision"]
         )
+
+    ...
+
 
     # -------------------------------
     # Build model
@@ -2904,88 +3296,6 @@ if st.button(
 
 st.divider()
 
-st.subheader(
-    "Database Management"
-)
-
-st.subheader("Database")
-
-st.link_button(
-    "📁 Open SharePoint Database Folder",
-    "https://electrolux.sharepoint.com/sites/EnergyLabelECODesignforVacuumCleaners/Shared%20Documents/Main%20site/EEI%20Dashboard"
-)
-
-uploaded_db = st.file_uploader(
-    "Load Track Model Database",
-    type=["json"]
-)
-
-
-if (
-
-    uploaded_db
-
-    and
-
-    len(
-        st.session_state[
-            "shared_database"
-        ]
-    ) == 0
-
-):
-
-    track_models = json.load(
-        uploaded_db
-    )
-
-    st.session_state[
-        "shared_database"
-    ] = track_models
-
-    st.success(
-        "Database loaded."
-    )
-if len(
-    st.session_state[
-        "shared_database"
-    ]
-) > 0:
-
-    st.success(
-        f"Database loaded: "
-        f"{len(st.session_state['shared_database'])} "
-        f"Track Models"
-    )
-
-
-database_json = json.dumps(
-
-    st.session_state.get(
-        "shared_database",
-        []
-    ),
-
-    indent=4
-)
-
-st.download_button(
-
-    label=
-    "💾 Download Updated Database",
-
-    data=database_json,
-
-    file_name=
-    "TrackModelDatabase.json",
-
-    mime=
-    "application/json",
-
-    use_container_width=True,
-)
-
-st.divider()
 
 st.info(
     """
