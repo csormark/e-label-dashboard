@@ -2,6 +2,7 @@ import streamlit as st
 import json
 import os
 import pandas as pd
+from io import BytesIO
 
 # =====================================================
 # SESSION STATE
@@ -582,4 +583,137 @@ st.download_button(
     use_container_width=True,
 )
 
-st.divider()
+# =====================================================
+# EXPORT DATABASE TO EXCEL
+# =====================================================
+
+export_rows = []
+
+for tm in track_models:
+
+    row = {}
+
+    # -----------------------------
+    # Metadata
+    # -----------------------------
+
+    metadata_fields = [
+
+        "track_model",
+
+        "platform",
+
+        "nozzle",
+
+        "power_regulation",
+
+        "motor_fan_unit",
+
+        "hbt_system",
+
+        "bag_separation_system",
+
+        "filter",
+
+        "battery_pack",
+
+        "charger",
+
+        "revision",
+
+        "status",
+
+        "created",
+
+        "comments",
+
+    ]
+
+    for field in metadata_fields:
+
+        row[field] = tm.get(
+            field,
+            ""
+        )
+
+    # -----------------------------
+    # Results
+    # -----------------------------
+
+    results = tm.get(
+        "results",
+        {}
+    )
+
+    for key, value in results.items():
+
+        row[key] = value
+
+    # -----------------------------
+    # Inputs
+    # -----------------------------
+
+    inputs = tm.get(
+        "inputs",
+        {}
+    )
+
+    for key, value in inputs.items():
+
+        row[key] = value
+
+    export_rows.append(row)
+
+# =====================================================
+# CREATE EXCEL FILE
+# =====================================================
+
+if len(export_rows) > 0:
+
+    export_df = pd.DataFrame(
+        export_rows
+    )
+
+    excel_buffer = BytesIO()
+
+    with pd.ExcelWriter(
+
+        excel_buffer,
+
+        engine="openpyxl"
+
+    ) as writer:
+
+        export_df.to_excel(
+
+            writer,
+
+            sheet_name="Track Models",
+
+            index=False
+
+        )
+
+    excel_data = (
+
+        excel_buffer.getvalue()
+
+    )
+
+    st.download_button(
+
+        label=
+        "📊 Download Database as Excel",
+
+        data=
+        excel_data,
+
+        file_name=
+        "TrackModelDatabase.xlsx",
+
+        mime=
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+
+        use_container_width=True,
+
+    )

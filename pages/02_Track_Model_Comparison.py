@@ -25,7 +25,83 @@ def format_difference(a, b):
 
     return ""
 
+def delta_style(metric, a, b):
 
+    if not isinstance(a, (int, float)):
+
+        return ""
+
+    GREEN = "#00A651"
+    RED = "#D32F2F"
+    BLACK = "#000000"
+
+    # Lower is better
+
+    if metric in [
+
+        "EEI",
+
+        "AE",
+
+        "Sound"
+
+    ]:
+
+        if b < a:
+
+            return (
+                f"color:{GREEN};"
+                f"font-weight:bold"
+            )
+
+        elif b > a:
+
+            return (
+                f"color:{RED};"
+                f"font-weight:bold"
+            )
+
+        else:
+
+            return (
+                f"color:{BLACK};"
+                f"font-weight:bold"
+            )
+
+    # Higher is better
+
+    if metric in [
+
+        "CP Carpet",
+
+        "CP Hard Floor",
+
+        "CP Factor"
+
+    ]:
+
+        if b > a:
+
+            return (
+                f"color:{GREEN};"
+                f"font-weight:bold"
+            )
+
+        elif b < a:
+
+            return (
+                f"color:{RED};"
+                f"font-weight:bold"
+            )
+
+        else:
+
+            return (
+                f"color:{BLACK};"
+                f"font-weight:bold"
+            )
+
+    return ""
 # =====================================================
 # HEADER
 # =====================================================
@@ -235,6 +311,86 @@ st.subheader("Results")
 results_a = model_a["results"]
 results_b = model_b["results"]
 
+
+def delta_style(metric, a, b):
+
+    GREEN = "#00A651"
+    RED = "#D32F2F"
+    BLACK = "#000000"
+
+    if not isinstance(a, (int, float)):
+
+        return f"color:{BLACK}"
+
+    # Lower is better
+
+    if metric in [
+
+        "EEI",
+
+        "AE",
+
+        "Sound",
+
+    ]:
+
+        if b < a:
+
+            return (
+                f"color:{GREEN};"
+                f"font-weight:bold"
+            )
+
+        elif b > a:
+
+            return (
+                f"color:{RED};"
+                f"font-weight:bold"
+            )
+
+        else:
+
+            return (
+                f"color:{BLACK};"
+                f"font-weight:bold"
+            )
+
+    # Higher is better
+
+    if metric in [
+
+        "CP Carpet",
+
+        "CP Hard Floor",
+
+        "CP Factor",
+
+    ]:
+
+        if b > a:
+
+            return (
+                f"color:{GREEN};"
+                f"font-weight:bold"
+            )
+
+        elif b < a:
+
+            return (
+                f"color:{RED};"
+                f"font-weight:bold"
+            )
+
+        else:
+
+            return (
+                f"color:{BLACK};"
+                f"font-weight:bold"
+            )
+
+    return ""
+
+
 results_rows = [
 
     [
@@ -314,25 +470,68 @@ results_rows = [
             results_b["cp_factor"]
         )
     ],
+
 ]
+
 results_df = pd.DataFrame(
 
     results_rows,
 
     columns=[
+
         "Metric",
+
         "Model A",
+
         "Model B",
+
         "Δ"
+
     ]
+
+)
+
+
+def color_delta(row):
+
+    return [
+
+        "",
+
+        "",
+
+        "",
+
+        delta_style(
+
+            row["Metric"],
+
+            row["Model A"],
+
+            row["Model B"]
+
+        )
+
+    ]
+
+
+styled_results = results_df.style.apply(
+
+    color_delta,
+
+    axis=1
+
 )
 
 st.dataframe(
-    results_df,
-    hide_index=True,
-    use_container_width=True
-)
 
+    styled_results,
+
+    hide_index=True,
+
+    use_container_width=True
+
+)
 # =====================================================
 # INPUTS
 # =====================================================
