@@ -54,23 +54,21 @@ def database_component_input(
         database_field
     )
 
-    select_from_database = st.checkbox(
+    is_new = st.checkbox(
 
-        "Select from Track Model Database",
+        "Create New",
 
-        value=True,
+        value=False,
 
         key=f"{key}_source"
 
     )
 
-    if select_from_database:
+    if is_new:
 
-        return st.selectbox(
+        return st.text_input(
 
             label,
-
-            options=[""] + options,
 
             key=key
 
@@ -78,9 +76,11 @@ def database_component_input(
 
     else:
 
-        return st.text_input(
+        return st.selectbox(
 
             label,
+
+            options=[""] + options,
 
             key=key
 
