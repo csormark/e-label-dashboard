@@ -19,6 +19,73 @@ from track_model import (
 
 )
 
+def component_options(field):
+
+    values = sorted(
+
+        {
+
+            tm.get(field, "").strip()
+
+            for tm in st.session_state.get(
+                "shared_database",
+                []
+            )
+
+            if tm.get(field, "").strip()
+
+        }
+
+    )
+
+    return values
+
+def database_component_input(
+
+    label,
+
+    database_field,
+
+    key,
+
+):
+
+    options = component_options(
+        database_field
+    )
+
+    select_from_database = st.checkbox(
+
+        "Select from Track Model Database",
+
+        value=True,
+
+        key=f"{key}_source"
+
+    )
+
+    if select_from_database:
+
+        return st.selectbox(
+
+            label,
+
+            options=[""] + options,
+
+            key=key
+
+        )
+
+    else:
+
+        return st.text_input(
+
+            label,
+
+            key=key
+
+        )
+
 from calculations import (
     calculate_power,
     calculate_eon,
@@ -1750,6 +1817,10 @@ st.markdown(
 **CP Factor:** {cp_factor:.6f}
 """
 )
+
+battery_options = component_options(
+    "battery_pack"
+)
 # =====================================================
 # TRACK MODEL INFORMATION
 # =====================================================
@@ -1799,18 +1870,27 @@ with st.expander(
 
     with c1:
 
-        platform = st.text_input(
+        platform = database_component_input(
+
             "Platform",
-            key="tm_platform"
+
+            "platform",
+
+            "tm_platform"
+
         )
 
     with c2:
 
-        nozzle = st.text_input(
+        nozzle = database_component_input(
+
             "Nozzle",
-            key="tm_nozzle"
+
+            "nozzle",
+
+            "tm_nozzle"
+
         )
-        
 
     # --------------------------------
 
@@ -1818,59 +1898,92 @@ with st.expander(
 
     with c1:
 
-        power_regulation = st.text_input(
+        power_regulation = database_component_input(
+
             "Power Regulation",
-            key="tm_power_regulation"
+
+            "power_regulation",
+
+            "tm_power_regulation"
+
         )
 
     with c2:
 
-        motor_fan_unit = st.text_input(
-            "Motor Fan Unit",
-            key="tm_mfu"
-        )
+        motor_fan_unit = database_component_input(
 
+            "Motor Fan Unit",
+
+            "motor_fan_unit",
+
+            "tm_mfu"
+
+        )
     # --------------------------------
 
     c1, c2 = st.columns(2)
 
     with c1:
 
-        hbt_system = st.text_input(
+        hbt_system = database_component_input(
+
             "HBT System",
-            key="tm_hbt"
+
+            "hbt_system",
+
+            "tm_hbt"
+
         )
 
     with c2:
 
-        bag_separation_system = st.text_input(
-            "Bag / Separation System",
-            key="tm_bag"
-        )
+        bag_separation_system = database_component_input(
 
+            "Bag / Separation System",
+
+            "bag_separation_system",
+
+            "tm_bag"
+
+        )
     # --------------------------------
 
     c1, c2, c3 = st.columns(3)
 
     with c1:
 
-        filter_system = st.text_input(
+        filter_system = database_component_input(
+
             "Filter",
-            key="tm_filter"
+
+            "filter",
+
+            "tm_filter"
+
         )
 
     with c2:
 
-        battery_pack = st.text_input(
+        battery_pack = database_component_input(
+
             "Battery Pack",
-            key="tm_battery"
+
+            "battery_pack",
+
+            "tm_battery"
+
         )
 
     with c3:
 
-        charger = st.text_input(
+        charger = database_component_input(
+
             "Charger",
-            key="tm_charger"
+
+            "charger",
+
+            "tm_charger"
+
         )
 
     # --------------------------------
@@ -2111,7 +2224,7 @@ st.divider()
 
 st.info(
     """
-    Version 1.1.1 | Last updated: 2026-12-02
+    Version 1.1.2 | Last updated: 2026-12-04
 
     Author: CS
     """

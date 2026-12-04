@@ -584,6 +584,155 @@ st.download_button(
 )
 
 # =====================================================
+# EXPORT SELECTED TRACK MODELS
+# =====================================================
+
+st.subheader("📊 Export Track Models")
+
+model_options = [
+
+    f"{tm['track_model']} | {tm['revision']}"
+
+    for tm in track_models
+
+]
+
+selected_models = st.multiselect(
+
+    "Select Track Models to export",
+
+    options=model_options,
+
+)
+
+if selected_models:
+
+    export_rows = []
+
+    for tm in track_models:
+
+        model_id = (
+
+            f"{tm['track_model']} | "
+
+            f"{tm['revision']}"
+
+        )
+
+        if model_id in selected_models:
+
+            row = {}
+
+            # --------------------
+            # Metadata
+            # --------------------
+
+            metadata_fields = [
+
+                "track_model",
+
+                "platform",
+
+                "nozzle",
+
+                "power_regulation",
+
+                "motor_fan_unit",
+
+                "hbt_system",
+
+                "bag_separation_system",
+
+                "filter",
+
+                "battery_pack",
+
+                "charger",
+
+                "revision",
+
+                "status",
+
+                "created",
+
+                "comments",
+
+            ]
+
+            for field in metadata_fields:
+
+                row[field] = tm.get(
+                    field,
+                    ""
+                )
+
+            # --------------------
+            # Results
+            # --------------------
+
+            for key, value in tm.get(
+                "results",
+                {}
+            ).items():
+
+                row[key] = value
+
+            # --------------------
+            # Inputs
+            # --------------------
+
+            for key, value in tm.get(
+                "inputs",
+                {}
+            ).items():
+
+                row[key] = value
+
+            export_rows.append(row)
+
+    export_df = pd.DataFrame(
+        export_rows
+    )
+
+    excel_buffer = BytesIO()
+
+    with pd.ExcelWriter(
+
+        excel_buffer,
+
+        engine="openpyxl"
+
+    ) as writer:
+
+        export_df.to_excel(
+
+            writer,
+
+            index=False,
+
+            sheet_name="Track Models"
+
+        )
+
+    st.download_button(
+
+        label=
+        "📊 Download Selected Track Models",
+
+        data=
+        excel_buffer.getvalue(),
+
+        file_name=
+        "Selected_Track_Models.xlsx",
+
+        mime=
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+
+        use_container_width=True,
+
+    )
+
+# =====================================================
 # EXPORT DATABASE TO EXCEL
 # =====================================================
 
