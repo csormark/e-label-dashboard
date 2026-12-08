@@ -2215,7 +2215,7 @@ st.divider()
 
 st.info(
     """
-    Version 1.1.2 | Last updated: 2026-12-04
+    Version 1.1.3 | Last updated: 2026-12-08
 
     Author: CS
     """
