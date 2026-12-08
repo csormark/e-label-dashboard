@@ -5,6 +5,8 @@ import json
 import os
 import pandas as pd
 
+from datetime import datetime
+
 from pdf_report import (
     create_pdf_report
 )
@@ -2201,17 +2203,6 @@ if st.button(
     st.session_state[
     "shared_database"
     ] = track_models
-    # -------------------------------
-    # Save database
-    # -------------------------------
-
-    with open(file_name, "w") as f:
-
-        json.dump(
-            track_models,
-            f,
-            indent=4
-        )
 
     st.success(
         f"Saved: "
