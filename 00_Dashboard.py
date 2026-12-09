@@ -735,21 +735,36 @@ def build_track_model():
         "results": {
 
             "eei": eei,
+
             "energy_grade": grade,
 
             "ae": ae,
+
             "cp_factor": cp_factor,
 
             "cp_carpet": cp_carpet,
+
             "cp_hardfloor": cp_hardfloor,
 
             "carpet_grade": carpet_class,
+
             "hardfloor_grade": hardfloor_class,
 
             "sound": sound_value,
-            "sound_grade": sound_class,
-        },
 
+            "sound_grade": sound_class,
+
+            "repairability_score":
+                st.session_state.get(
+                    "repairability_score"
+                ),
+
+            "repairability_grade":
+                st.session_state.get(
+                    "repairability_grade"
+                ),
+
+        },
         # ==========================
         # DASHBOARD INPUTS
         # ==========================
@@ -814,6 +829,11 @@ defaults = {
     "model_just_loaded": False,
 
     "shared_database": [],
+
+    "repairability_score": None,
+
+    "repairability_grade": None,
+
 }
 
 for key, value in defaults.items():
@@ -972,6 +992,21 @@ power_type = st.segmented_control(
     key="power_type"
 )
 
+if "previous_power_type" not in st.session_state:
+
+    st.session_state.previous_power_type = power_type
+
+if power_type != st.session_state.previous_power_type:
+
+    if power_type == "Cordless":
+
+        st.session_state.nozzle_width = 250
+
+    else:
+
+        st.session_state.nozzle_width = 270
+
+    st.session_state.previous_power_type = power_type
 
 cleaner_category = st.segmented_control(
     "Cleaner Category",
@@ -1798,6 +1833,52 @@ else:
 
     st.info(
         "Sound performance map is only applicable for General Purpose cleaners."
+    )
+
+st.divider()
+
+# =====================================================
+# REPAIRABILITY
+# =====================================================
+
+st.subheader("🔧 Repairability")
+
+repairability_grade = st.session_state.get(
+    "repairability_grade"
+)
+
+repairability_score = st.session_state.get(
+    "repairability_score"
+)
+
+if repairability_grade is not None:
+
+    c1, c2 = st.columns(2)
+
+    with c1:
+
+        st.metric(
+
+            "Repairability Score",
+
+            f"{repairability_score:.2f}"
+
+        )
+
+    with c2:
+
+        grade_card(
+
+            "Repairability",
+
+            repairability_grade
+
+        )
+
+else:
+
+    st.info(
+        "No Repairability Assessment saved."
     )
 
 st.divider()

@@ -80,6 +80,23 @@ def apply_loaded_metadata():
         loaded.get("comments", "")
     )
 
+    results = loaded.get(
+    "results",
+    {}
+    )
+
+    st.session_state[
+        "repairability_score"
+    ] = results.get(
+        "repairability_score"
+    )
+
+    st.session_state[
+        "repairability_grade"
+    ] = results.get(
+        "repairability_grade"
+    )
+
 
 def apply_loaded_inputs():
 

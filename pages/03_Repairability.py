@@ -3,6 +3,46 @@ import pandas as pd
 
 st.title("🔧 Repairability Calculator")
 
+
+
+# =====================================================
+# HELPERS
+# =====================================================
+
+def repairability_grade_color(grade):
+
+    colors = {
+
+        "A": "#00A651",
+
+        "B": "#8BC34A",
+
+        "C": "#FFD54F",
+
+        "D": "#FF7043",
+
+    }
+
+    return colors.get(
+        grade,
+        "#808080"
+    )
+
+def category_indicator(score):
+
+    if score >= 4:
+
+        return "🟢"
+
+    elif score >= 3:
+
+        return "🟡"
+
+    else:
+
+        return "🔴"
+
+
 # =====================================================
 # SCORING TABLES
 # =====================================================
@@ -439,6 +479,110 @@ else:
 
     repairability_grade = "D"
 
+
+# =====================================================
+# WEIGHTED SCORE BREAKDOWN
+# =====================================================
+
+st.header("Weighted Score Breakdown")
+
+dd_contribution = 0.35 * dd_score
+f_contribution = 0.15 * f_score
+t_contribution = 0.15 * t_score
+ri_contribution = 0.20 * ri_score
+sp_contribution = 0.15 * sp_score
+
+breakdown_df = pd.DataFrame(
+
+    [
+
+        [
+
+            category_indicator(dd_score),
+
+            "Disassembly Depth",
+
+            round(dd_score, 2),
+
+            round(dd_contribution, 2)
+
+        ],
+
+        [
+
+            category_indicator(f_score),
+
+            "Fasteners",
+
+            round(f_score, 2),
+
+            round(f_contribution, 2)
+
+        ],
+
+        [
+
+            category_indicator(t_score),
+
+            "Tools",
+
+            round(t_score, 2),
+
+            round(t_contribution, 2)
+
+        ],
+
+        [
+
+            category_indicator(ri_score),
+
+            "Repair Information",
+
+            round(ri_score, 2),
+
+            round(ri_contribution, 2)
+
+        ],
+
+        [
+
+            category_indicator(sp_score),
+
+            "Spare Parts",
+
+            round(sp_score, 2),
+
+            round(sp_contribution, 2)
+
+        ],
+
+    ],
+
+    columns=[
+
+        "",
+
+        "Category",
+
+        "Score",
+
+        "Weighted Contribution"
+
+    ]
+
+)
+
+st.dataframe(
+
+    breakdown_df,
+
+    hide_index=True,
+
+    use_container_width=True
+
+)
+
+
 # =====================================================
 # RESULTS
 # =====================================================
@@ -449,47 +593,88 @@ col1, col2 = st.columns(2)
 
 with col1:
 
-    st.metric(
-
-        "Repairability Score",
-
-        round(
-            repairability_score,
-            2
-        )
-
+    st.markdown(
+        f"""
+        <div style="
+            border:1px solid #cccccc;
+            border-radius:10px;
+            padding:15px;
+            text-align:center;
+        ">
+            <div style="
+                font-size:14px;
+                color:#666666;
+            ">
+                Repairability Score
+            </div>
+            <div style="
+                font-size:36px;
+                font-weight:bold;
+            ">
+                {repairability_score:.2f}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
     )
+
 
 with col2:
 
-    st.metric(
-
-        "Repairability Grade",
-
+    grade_color = repairability_grade_color(
         repairability_grade
+    )
 
+    st.markdown(
+        f"""
+        <div style="
+            background-color:{grade_color};
+            color:white;
+            font-size:36px;
+            font-weight:bold;
+            text-align:center;
+            padding:15px;
+            border-radius:10px;
+        ">
+            {repairability_grade}
+        </div>
+        """,
+        unsafe_allow_html=True
     )
 
 st.markdown("---")
 
-results = {
+# =====================================================
+# STORE RESULTS FOR TRACK MODELS
+# =====================================================
 
-    "DD Score": round(dd_score, 2),
 
-    "F Score": round(f_score, 2),
+if st.button(
+    "💾 Save Repairability Assessment"
+):
 
-    "T Score": round(t_score, 2),
+    st.session_state[
+        "repairability_score"
+    ] = repairability_score
 
-    "RI Score": round(ri_score, 2),
+    st.session_state[
+        "repairability_grade"
+    ] = repairability_grade
 
-    "SP Score": round(sp_score, 2),
+    st.success(
+        "Repairability assessment saved."
+    )
 
-}
+st.write(
+    "Score:",
+    st.session_state.get(
+        "repairability_score"
+    )
+)
 
-st.dataframe(
-
-    results,
-
-    use_container_width=True
-
+st.write(
+    "Grade:",
+    st.session_state.get(
+        "repairability_grade"
+    )
 )

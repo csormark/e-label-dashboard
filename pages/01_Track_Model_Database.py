@@ -189,6 +189,10 @@ if len(track_models) > 0:
 
             tm["results"]["sound_grade"],
 
+            "Repair":
+
+            tm["results"].get("repairability_grade", ""),
+
             "Revision":
 
             tm.get("revision", ""),
@@ -212,15 +216,11 @@ if len(track_models) > 0:
             grade_background,
 
             subset=[
-
                 "EEI",
-
                 "Carpet",
-
                 "Hard Floor",
-
-                "Sound"
-
+                "Sound",
+                "Repair"
             ]
 
         ),
@@ -352,6 +352,18 @@ if len(track_models) > 0:
                  results.get(
                      "sound_grade",
                      ""
+                 )],
+
+                ["Repairability Grade",
+                 results.get(
+                     "repairability_grade",
+                     ""
+                 )],
+
+                ["Repairability Score",
+                 results.get(
+                     "repairability_score",
+                     0
                  )],
 
                 ["EEI",
