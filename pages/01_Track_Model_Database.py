@@ -36,6 +36,42 @@ def grade_background(val):
 
     return ""
 
+def mini_grade_badge(grade):
+
+    colors = {
+
+        "A": "#00A651",
+        "B": "#8BC34A",
+        "C": "#FFD54F",
+        "D": "#FF7043",
+        "E": "#FFB74D",
+        "F": "#FF7043",
+        "G": "#D32F2F",
+
+    }
+
+    color = colors.get(
+        grade,
+        "#C0C0C0"
+    )
+
+    return f"""
+    <div style="
+        background:{color};
+        color:white;
+        width:32px;
+        height:32px;
+        border-radius:4px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-weight:bold;
+        margin:auto;
+    ">
+        {grade if grade else ""}
+    </div>
+    """
+
 # =====================================================
 # HEADER
 # =====================================================
@@ -327,6 +363,78 @@ if len(track_models) > 0:
                 "results",
                 {}
             )
+
+            c1, c2, c3, c4, c5 = st.columns(5)
+
+            with c1:
+
+                st.markdown(
+                    mini_grade_badge(
+                        results.get(
+                            "energy_grade",
+                            ""
+                        )
+                    ),
+                    unsafe_allow_html=True
+                )
+
+                st.caption("Energy")
+
+            with c2:
+
+                st.markdown(
+                    mini_grade_badge(
+                        results.get(
+                            "carpet_grade",
+                            ""
+                        )
+                    ),
+                    unsafe_allow_html=True
+                )
+
+                st.caption("Carpet")
+
+            with c3:
+
+                st.markdown(
+                    mini_grade_badge(
+                        results.get(
+                            "hardfloor_grade",
+                            ""
+                        )
+                    ),
+                    unsafe_allow_html=True
+                )
+
+                st.caption("Hard Floor")
+
+            with c4:
+
+                st.markdown(
+                    mini_grade_badge(
+                        results.get(
+                            "sound_grade",
+                            ""
+                        )
+                    ),
+                    unsafe_allow_html=True
+                )
+
+                st.caption("Sound")
+
+            with c5:
+
+                st.markdown(
+                    mini_grade_badge(
+                        results.get(
+                            "repairability_grade",
+                            ""
+                        )
+                    ),
+                    unsafe_allow_html=True
+                )
+
+                st.caption("Repair")
 
             results_rows = [
 
