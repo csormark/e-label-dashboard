@@ -9,13 +9,13 @@ Welcome to the **Vacuum Cleaner E-Label Dashboard**.
 This tool supports:
 
 - E-Label calculations
+- Repairability assessments
 - Track Model creation and revision management
 - Track Model comparison
 - PDF report generation
 - Team-based database management using SharePoint
 """
 )
-
 st.divider()
 
 st.header("🚀 Quick Start")
@@ -259,6 +259,89 @@ Typical use cases:
     )
 
 # =====================================================
+# REPAIRABILITY
+# =====================================================
+
+st.header("🔧 Repairability Assessment")
+
+with st.expander(
+    "Using the Repairability Calculator",
+    expanded=True
+):
+
+    st.markdown(
+        """
+Open:
+
+**Repairability Calculator**
+
+The calculator estimates the Repairability Score and Repairability Grade according to the proposed EU Energy Label methodology.
+
+The assessment consists of:
+
+- Disassembly Depth
+- Fasteners
+- Tools
+- Repair Information
+- Spare Parts Availability
+
+The calculator provides:
+
+- Repairability Score
+- Repairability Grade
+- Weighted Score Breakdown
+
+with colour indicators showing strong and weak areas.
+"""
+    )
+
+with st.expander(
+    "Saving a Repairability Assessment"
+):
+
+    st.markdown(
+        """
+After completing the assessment, click:
+
+**💾 Save Repairability Assessment**
+
+This stores:
+
+- Repairability Score
+- Repairability Grade
+
+for use in the Dashboard and Track Model Database.
+
+A saved assessment can subsequently be attached to a Track Model when the Track Model is saved.
+"""
+    )
+
+with st.expander(
+    "Repairability Results in Track Models"
+):
+
+    st.markdown(
+        """
+When a Track Model is saved, the most recently saved Repairability Assessment is stored together with the Track Model.
+
+The following values are saved:
+
+- Repairability Score
+- Repairability Grade
+
+These values are displayed in:
+
+- Dashboard
+- Track Model Database
+- Track Model Details
+- Track Model Comparison
+- Excel Export
+"""
+    )
+
+
+
+# =====================================================
 # PDF REPORTS
 # =====================================================
 
@@ -310,15 +393,17 @@ Before starting:
 During development:
 
 3. Create or load a Track Model
-4. Modify parameters
-5. Save new revisions when appropriate
-6. Compare revisions if needed
-7. Generate PDF reports if required
+4. Modify performance parameters
+5. Complete Repairability Assessment (optional)
+6. Save Repairability Assessment
+7. Save new revisions when appropriate
+8. Compare revisions if needed
+9. Generate PDF reports if required
 
 When finished:
 
-8. Download updated database
-9. Upload updated database to SharePoint
+10. Download updated database
+11. Upload updated database to SharePoint
 """
 )
 
@@ -394,6 +479,24 @@ Always start by downloading the latest database.
 If two users download the database simultaneously and both upload updates later, the most recently uploaded file will overwrite previous changes.
 
 Coordinate ownership of the database file when several users are actively working.
+"""
+    )
+
+with st.expander(
+    "Repairability Grade is missing"
+):
+
+    st.markdown(
+        """
+Open the Repairability Calculator.
+
+Complete the assessment and click:
+
+**💾 Save Repairability Assessment**
+
+before saving the Track Model.
+
+Only saved Repairability Assessments are attached to Track Models.
 """
     )
 
