@@ -755,14 +755,30 @@ def build_track_model():
             "sound_grade": sound_class,
 
             "repairability_score":
-                st.session_state.get(
+
+            (
+                st.session_state
+                .get(
+                    "repairability_assessment",
+                    {}
+                )
+                .get(
                     "repairability_score"
-                ),
+                )
+            ),
 
             "repairability_grade":
-                st.session_state.get(
+
+            (
+                st.session_state
+                .get(
+                    "repairability_assessment",
+                    {}
+                )
+                .get(
                     "repairability_grade"
-                ),
+                )
+            ),
 
         },
         # ==========================
@@ -826,13 +842,10 @@ defaults = {
 
     "loaded_track_model": None,
 
-    "model_just_loaded": False,
 
     "shared_database": [],
 
-    "repairability_score": None,
-
-    "repairability_grade": None,
+    "repairability_assessment": None,
 
 }
 
@@ -918,7 +931,9 @@ if (
 
     and
 
-    st.session_state.model_just_loaded
+    not st.session_state.get(
+        "tm_name"
+    )
 
 ):
 
@@ -926,15 +941,12 @@ if (
 
     apply_loaded_inputs()
 
-    st.session_state[
-        "model_just_loaded"
-    ] = False
-
 # =====================================================
 # HEADER
 # =====================================================
 
 st.title("Vacuum Cleaner E-Label Dashboard")
+
 
 if len(
 
@@ -1843,13 +1855,29 @@ st.divider()
 
 st.subheader("🔧 Repairability")
 
-repairability_grade = st.session_state.get(
-    "repairability_grade"
+repairability_data = st.session_state.get(
+    "repairability_assessment"
 )
 
-repairability_score = st.session_state.get(
-    "repairability_score"
-)
+if repairability_data:
+
+    repairability_score = (
+        repairability_data[
+            "repairability_score"
+        ]
+    )
+
+    repairability_grade = (
+        repairability_data[
+            "repairability_grade"
+        ]
+    )
+
+else:
+
+    repairability_score = None
+
+    repairability_grade = None
 
 if repairability_grade is not None:
 
@@ -2113,6 +2141,11 @@ if cleaner_category == "General Purpose":
             bbox_inches="tight"
         )
 
+    repairability_data = st.session_state.get(
+    "repairability_assessment",
+    {}
+)
+
     pdf_report = create_pdf_report(
 
         track_model_name=track_model_name,
@@ -2132,57 +2165,91 @@ if cleaner_category == "General Purpose":
         hbt_system=hbt_system,
 
         bag_separation_system=
-            bag_separation_system,
+        bag_separation_system,
 
         filter_system=
-            filter_system,
+        filter_system,
 
         battery_pack=
-            battery_pack,
+        battery_pack,
 
         charger=
-            charger,
+        charger,
 
         comments=comments,
+
         power_type=power_type,
+
         cleaner_category=cleaner_category,
 
         nozzle_width=nozzle_width,
+
         maintenance_power=maintenance_power,
+
         dcpm_power=dcpm_power,
 
         battery_efficiency=battery_efficiency,
+
         charger_efficiency=charger_efficiency,
 
         power_carpet=power_carpet,
+
         power_hardfloor=power_hardfloor,
 
         mfu_carpet=mfu_carpet,
+
         nozzle_carpet=nozzle_carpet,
+
         clogging_carpet=clogging_carpet,
+
         dpu_carpet=dpu_carpet,
+
         debris_carpet=debris_carpet,
+
         sound_carpet=sound_carpet,
 
         mfu_hardfloor=mfu_hardfloor,
+
         nozzle_hardfloor=nozzle_hardfloor,
+
         clogging_hardfloor=clogging_hardfloor,
+
         dpu_hardfloor=dpu_hardfloor,
+
         debris_hardfloor=debris_hardfloor,
+
         sound_hardfloor=sound_hardfloor,
 
         eei=eei,
+
         ae=ae,
+
         cp_factor=cp_factor,
 
         grade=grade,
+
+        repairability_score=
+        repairability_data.get(
+            "repairability_score"
+        ),
+
+        repairability_grade=
+        repairability_data.get(
+            "repairability_grade"
+        ),
+
         carpet_class=carpet_class,
+
         hardfloor_class=hardfloor_class,
+
         sound_class=sound_class,
 
         cp_carpet=cp_carpet,
+
         cp_hardfloor=cp_hardfloor,
+
         sound_gp=sound_value,
+
     )
 
     st.download_button(

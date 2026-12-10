@@ -1,6 +1,7 @@
-#track_model.py
+# track_model.py
 
 import streamlit as st
+
 
 def next_revision(revision):
 
@@ -80,22 +81,46 @@ def apply_loaded_metadata():
         loaded.get("comments", "")
     )
 
+    # --------------------------------------
+    # COMPONENT SOURCE CHECKBOXES
+    # --------------------------------------
+    # Loaded models should default to
+    # existing database components.
+
+    st.session_state["tm_platform_source"] = False
+    st.session_state["tm_nozzle_source"] = False
+    st.session_state["tm_power_regulation_source"] = False
+    st.session_state["tm_mfu_source"] = False
+    st.session_state["tm_hbt_source"] = False
+    st.session_state["tm_bag_source"] = False
+    st.session_state["tm_filter_source"] = False
+    st.session_state["tm_battery_source"] = False
+    st.session_state["tm_charger_source"] = False
+
+    # --------------------------------------
+    # REPAIRABILITY
+    # --------------------------------------
+
     results = loaded.get(
-    "results",
-    {}
+        "results",
+        {}
     )
 
     st.session_state[
-        "repairability_score"
-    ] = results.get(
-        "repairability_score"
-    )
+        "repairability_assessment"
+    ] = {
 
-    st.session_state[
-        "repairability_grade"
-    ] = results.get(
-        "repairability_grade"
-    )
+        "repairability_score":
+            results.get(
+                "repairability_score"
+            ),
+
+        "repairability_grade":
+            results.get(
+                "repairability_grade"
+            ),
+
+    }
 
 
 def apply_loaded_inputs():
@@ -138,6 +163,7 @@ def apply_loaded_inputs():
         "sound_carpet",
 
         "sound_hardfloor",
+
     ]:
 
         if field in inputs:

@@ -595,9 +595,6 @@ if len(track_models) > 0:
                     "loaded_track_model"
                 ] = tm
 
-                st.session_state[
-                    "model_just_loaded"
-                ] = True
 
                 st.success(
                     f"Loaded {tm['track_model']}"

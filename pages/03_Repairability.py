@@ -648,33 +648,59 @@ st.markdown("---")
 # STORE RESULTS FOR TRACK MODELS
 # =====================================================
 
-
 if st.button(
-    "💾 Save Repairability Assessment"
+    "💾 Save Repairability Assessment",
+    key="save_repairability"
 ):
 
     st.session_state[
-        "repairability_score"
-    ] = repairability_score
+        "repairability_assessment"
+    ] = {
 
-    st.session_state[
-        "repairability_grade"
-    ] = repairability_grade
+        "repairability_score":
+            repairability_score,
+
+        "repairability_grade":
+            repairability_grade,
+
+        "dd_score":
+            dd_score,
+
+        "f_score":
+            f_score,
+
+        "t_score":
+            t_score,
+
+        "ri_score":
+            ri_score,
+
+        "sp_score":
+            sp_score,
+
+    }
 
     st.success(
         "Repairability assessment saved."
     )
 
-st.write(
-    "Score:",
-    st.session_state.get(
-        "repairability_score"
-    )
+
+repairability_data = st.session_state.get(
+    "repairability_assessment"
 )
 
-st.write(
-    "Grade:",
-    st.session_state.get(
-        "repairability_grade"
+if repairability_data:
+
+    st.write(
+        "Score:",
+        repairability_data[
+            "repairability_score"
+        ]
     )
-)
+
+    st.write(
+        "Grade:",
+        repairability_data[
+            "repairability_grade"
+        ]
+    )

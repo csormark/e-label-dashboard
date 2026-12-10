@@ -119,7 +119,10 @@ def create_pdf_report(
     cp_factor,
 
     grade,
-
+    
+    repairability_score,
+    
+    repairability_grade,
     carpet_class,
 
     hardfloor_class,
@@ -456,11 +459,32 @@ def create_pdf_report(
     
     results_data = [
         ["Result", "Value"],
+
         ["Energy Class", grade],
+
+        [
+            "Repairability Grade",
+            repairability_grade
+            if repairability_grade
+            else "-"
+        ],
+
+        [
+            "Repairability Score",
+            (
+                f"{repairability_score:.2f}"
+                if repairability_score is not None
+                else "-"
+            )
+        ],
+
         ["EEI", f"{eei:.1f}"],
+
         ["AE", f"{ae:.1f} kWh/a"],
+
         ["CP Factor", f"{cp_factor:.6f}"],
     ]
+    
 
     results_table = Table(
         results_data,
@@ -477,7 +501,7 @@ def create_pdf_report(
 
             ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
 
-            # Energy class color
+            # Energy Class
 
             (
                 "BACKGROUND",
@@ -497,6 +521,31 @@ def create_pdf_report(
                 "FONTNAME",
                 (1, 1),
                 (1, 1),
+                "Helvetica-Bold"
+            ),
+
+            # Repairability Grade
+
+            (
+                "BACKGROUND",
+                (1, 2),
+                (1, 2),
+                report_grade_color(
+                    repairability_grade
+                )
+            ),
+
+            (
+                "TEXTCOLOR",
+                (1, 2),
+                (1, 2),
+                colors.white
+            ),
+
+            (
+                "FONTNAME",
+                (1, 2),
+                (1, 2),
                 "Helvetica-Bold"
             ),
 
