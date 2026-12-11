@@ -772,10 +772,17 @@ if st.button(
 # =====================================================
 
 repairability_data = st.session_state.get(
-    "repairability_assessment"
+    "repairability_assessment",
+    {}
 )
 
-if repairability_data:
+if not repairability_data:
+
+    st.info(
+        "Save a Repairability Assessment to enable export."
+    )
+
+else:
 
     st.header("📊 Export")
 
@@ -794,44 +801,79 @@ if repairability_data:
 
             [
 
-                ["Repairability Grade",
-                 repairability_data["repairability_grade"]],
+                [
+                    "Repairability Grade",
+                    repairability_data.get(
+                        "repairability_grade",
+                        ""
+                    )
+                ],
 
-                ["Repairability Score",
-                 round(
-                     repairability_data["repairability_score"],
-                     2
-                 )],
+                [
+                    "Repairability Score",
+                    round(
+                        repairability_data.get(
+                            "repairability_score",
+                            0
+                        ),
+                        2
+                    )
+                ],
 
-                ["Disassembly Depth Score",
-                 round(
-                     repairability_data["dd_score"],
-                     2
-                 )],
+                [
+                    "Disassembly Depth Score",
+                    round(
+                        repairability_data.get(
+                            "dd_score",
+                            0
+                        ),
+                        2
+                    )
+                ],
 
-                ["Fastener Score",
-                 round(
-                     repairability_data["f_score"],
-                     2
-                 )],
+                [
+                    "Fastener Score",
+                    round(
+                        repairability_data.get(
+                            "f_score",
+                            0
+                        ),
+                        2
+                    )
+                ],
 
-                ["Tool Score",
-                 round(
-                     repairability_data["t_score"],
-                     2
-                 )],
+                [
+                    "Tool Score",
+                    round(
+                        repairability_data.get(
+                            "t_score",
+                            0
+                        ),
+                        2
+                    )
+                ],
 
-                ["Repair Information Score",
-                 round(
-                     repairability_data["ri_score"],
-                     2
-                 )],
+                [
+                    "Repair Information Score",
+                    round(
+                        repairability_data.get(
+                            "ri_score",
+                            0
+                        ),
+                        2
+                    )
+                ],
 
-                ["Spare Parts Score",
-                 round(
-                     repairability_data["sp_score"],
-                     2
-                 )],
+                [
+                    "Spare Parts Score",
+                    round(
+                        repairability_data.get(
+                            "sp_score",
+                            0
+                        ),
+                        2
+                    )
+                ],
 
             ],
 
@@ -843,13 +885,9 @@ if repairability_data:
         )
 
         summary_df.to_excel(
-
             writer,
-
             sheet_name="Summary",
-
             index=False
-
         )
 
         # =================================================
@@ -861,77 +899,79 @@ if repairability_data:
             [
 
                 [
-
                     "Suction Motor",
-
-                    repairability_data["dd_sm_steps"],
-
-                    repairability_data["dd_sm"]
-
+                    repairability_data.get(
+                        "dd_sm_steps",
+                        ""
+                    ),
+                    repairability_data.get(
+                        "dd_sm",
+                        ""
+                    )
                 ],
 
                 [
-
                     "Dust Receptacle",
-
-                    repairability_data["dd_dr_steps"],
-
-                    repairability_data["dd_dr"]
-
+                    repairability_data.get(
+                        "dd_dr_steps",
+                        ""
+                    ),
+                    repairability_data.get(
+                        "dd_dr",
+                        ""
+                    )
                 ],
 
                 [
-
                     "Main Electronic Power Board",
-
-                    repairability_data["dd_epb_steps"],
-
-                    repairability_data["dd_epb"]
-
+                    repairability_data.get(
+                        "dd_epb_steps",
+                        ""
+                    ),
+                    repairability_data.get(
+                        "dd_epb",
+                        ""
+                    )
                 ],
 
                 [
-
                     "Electromechanical Power Button",
-
-                    repairability_data["dd_pb_steps"],
-
-                    repairability_data["dd_pb"]
-
+                    repairability_data.get(
+                        "dd_pb_steps",
+                        ""
+                    ),
+                    repairability_data.get(
+                        "dd_pb",
+                        ""
+                    )
                 ],
 
                 [
-
                     "Power Supply System",
-
-                    repairability_data["dd_pss_steps"],
-
-                    repairability_data["dd_pss"]
-
+                    repairability_data.get(
+                        "dd_pss_steps",
+                        ""
+                    ),
+                    repairability_data.get(
+                        "dd_pss",
+                        ""
+                    )
                 ],
 
             ],
 
             columns=[
-
                 "Component",
-
                 "Disassembly Steps",
-
                 "Score"
-
             ]
 
         )
 
         dd_df.to_excel(
-
             writer,
-
             sheet_name="Disassembly Depth",
-
             index=False
-
         )
 
         # =================================================
@@ -942,66 +982,34 @@ if repairability_data:
 
             [
 
-                [
+                ["Suction Motor",
+                 repairability_data.get("f_sm", "")],
 
-                    "Suction Motor",
+                ["Dust Receptacle",
+                 repairability_data.get("f_dr", "")],
 
-                    repairability_data["f_sm"]
+                ["Main Electronic Power Board",
+                 repairability_data.get("f_ebs", "")],
 
-                ],
+                ["Electromechanical Power Button",
+                 repairability_data.get("f_mpb", "")],
 
-                [
-
-                    "Dust Receptacle",
-
-                    repairability_data["f_dr"]
-
-                ],
-
-                [
-
-                    "Main Electronic Power Board",
-
-                    repairability_data["f_eps"]
-
-                ],
-
-                [
-
-                    "Electromechanical Power Button",
-
-                    repairability_data["f_mpb"]
-
-                ],
-
-                [
-
-                    "Power Supply System",
-
-                    repairability_data["f_pss"]
-
-                ],
+                ["Power Supply System",
+                 repairability_data.get("f_pss", "")],
 
             ],
 
             columns=[
-
                 "Component",
-
                 "Assessment"
-
             ]
 
         )
 
         fastener_df.to_excel(
-
             writer,
-
             sheet_name="Fasteners",
-
             index=False
-
         )
 
         # =================================================
@@ -1012,66 +1020,34 @@ if repairability_data:
 
             [
 
-                [
+                ["Suction Motor",
+                 repairability_data.get("t_sm", "")],
 
-                    "Suction Motor",
+                ["Dust Receptacle",
+                 repairability_data.get("t_dr", "")],
 
-                    repairability_data["t_sm"]
+                ["Main Electronic Power Board",
+                 repairability_data.get("t_ebs", "")],
 
-                ],
+                ["Electromechanical Power Button",
+                 repairability_data.get("t_mpb", "")],
 
-                [
-
-                    "Dust Receptacle",
-
-                    repairability_data["t_dr"]
-
-                ],
-
-                [
-
-                    "Main Electronic Power Board",
-
-                    repairability_data["t_eps"]
-
-                ],
-
-                [
-
-                    "Electromechanical Power Button",
-
-                    repairability_data["t_mpb"]
-
-                ],
-
-                [
-
-                    "Power Supply System",
-
-                    repairability_data["t_pss"]
-
-                ],
+                ["Power Supply System",
+                 repairability_data.get("t_pss", "")],
 
             ],
 
             columns=[
-
                 "Component",
-
                 "Assessment"
-
             ]
 
         )
 
         tools_df.to_excel(
-
             writer,
-
             sheet_name="Tools",
-
             index=False
-
         )
 
         # =================================================
@@ -1086,7 +1062,10 @@ if repairability_data:
 
                     "Repair Information",
 
-                    repairability_data["ri_choice"]
+                    repairability_data.get(
+                        "ri_choice",
+                        ""
+                    )
 
                 ],
 
@@ -1094,30 +1073,26 @@ if repairability_data:
 
                     "Spare Parts Availability",
 
-                    repairability_data["sp_choice"]
+                    repairability_data.get(
+                        "sp_choice",
+                        ""
+                    )
 
                 ],
 
             ],
 
             columns=[
-
                 "Category",
-
                 "Assessment"
-
             ]
 
         )
 
         info_df.to_excel(
-
             writer,
-
             sheet_name="Information",
-
             index=False
-
         )
 
     st.download_button(

@@ -845,7 +845,7 @@ defaults = {
 
     "shared_database": [],
 
-    "repairability_assessment": None,
+    "repairability_assessment": {},
 
 }
 
@@ -1839,6 +1839,7 @@ if cleaner_category == "General Purpose":
     )
 
     if sound_fig is not None:
+
         st.pyplot(sound_fig)
 
 else:
@@ -1855,23 +1856,38 @@ st.divider()
 
 st.subheader("🔧 Repairability")
 
-repairability_data = st.session_state.get(
-    "repairability_assessment"
+repairability_data = (
+    st.session_state.get(
+        "repairability_assessment"
+    )
+    or {}
 )
 
 if repairability_data:
 
-    repairability_score = (
-        repairability_data[
-            "repairability_score"
-        ]
+    repairability_score = repairability_data.get(
+        "repairability_score"
     )
 
-    repairability_grade = (
-        repairability_data[
-            "repairability_grade"
-        ]
+    repairability_grade = repairability_data.get(
+        "repairability_grade"
     )
+
+    c1, c2 = st.columns([1, 1])
+
+    with c1:
+
+        st.metric(
+            "Repairability Score",
+            f"{repairability_score:.2f}"
+        )
+
+    with c2:
+
+        grade_card(
+            "Repairability",
+            repairability_grade
+        )
 
 else:
 
@@ -1879,42 +1895,19 @@ else:
 
     repairability_grade = None
 
-if repairability_grade is not None:
-
-    c1, c2 = st.columns(2)
-
-    with c1:
-
-        st.metric(
-
-            "Repairability Score",
-
-            f"{repairability_score:.2f}"
-
-        )
-
-    with c2:
-
-        grade_card(
-
-            "Repairability",
-
-            repairability_grade
-
-        )
-
-else:
-
     st.info(
-        "No Repairability Assessment saved."
+        "No Repairability Assessment has been saved yet."
     )
 
 st.divider()
 
+# =====================================================
+# SUMMARY OF RESULTS
+# =====================================================
+
 st.subheader("Summary of Results")
 
-st.markdown(
-    f"""
+summary_text = f"""
 **Energy Efficiency Index (EEI):** {eei:.1f}
 
 **Annual Energy Consumption (AE):** {ae:.1f} kWh/a
@@ -1927,7 +1920,17 @@ st.markdown(
 
 **CP Factor:** {cp_factor:.6f}
 """
-)
+
+if repairability_grade is not None:
+
+    summary_text += f"""
+
+**Repairability Score:** {repairability_score:.2f}
+
+**Repairability Grade:** {repairability_grade}
+"""
+
+st.markdown(summary_text)
 
 battery_options = component_options(
     "battery_pack"
@@ -2363,7 +2366,7 @@ st.divider()
 
 st.info(
     """
-    Version 1.1.4 | Last updated: 2026-12-09
+    Version 1.1.5 | Last updated: 2026-12-11
 
     Author: CS
     """
