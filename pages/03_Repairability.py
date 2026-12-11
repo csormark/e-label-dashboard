@@ -1,5 +1,7 @@
 import streamlit as st
 import pandas as pd
+from io import BytesIO
+
 
 st.title("🔧 Repairability Calculator")
 
@@ -339,7 +341,7 @@ with col1:
         FASTENER_SCORE.keys()
     )
 
-    f_ebs = st.selectbox(
+    f_eps = st.selectbox(
         "Main Electronic Power Board Fastener",
         FASTENER_SCORE.keys()
     )
@@ -360,7 +362,7 @@ f_score = (
 
     FASTENER_SCORE[f_sm]
     + FASTENER_SCORE[f_dr]
-    + FASTENER_SCORE[f_ebs]
+    + FASTENER_SCORE[f_eps]
     + FASTENER_SCORE[f_mpb]
     + FASTENER_SCORE[f_pss]
 
@@ -386,7 +388,7 @@ with col1:
         TOOL_SCORE.keys()
     )
 
-    t_ebs = st.selectbox(
+    t_eps = st.selectbox(
         "Main Electronic Power Board Tools",
         TOOL_SCORE.keys()
     )
@@ -407,7 +409,7 @@ t_score = (
 
     TOOL_SCORE[t_sm]
     + TOOL_SCORE[t_dr]
-    + TOOL_SCORE[t_ebs]
+    + TOOL_SCORE[t_eps]
     + TOOL_SCORE[t_mpb]
     + TOOL_SCORE[t_pss]
 
@@ -657,33 +659,117 @@ if st.button(
         "repairability_assessment"
     ] = {
 
+        # -----------------------------------
+        # DISASSEMBLY DEPTH INPUTS
+        # -----------------------------------
+
+        "dd_sm_steps": dd_sm_steps,
+
+        "dd_dr_steps": dd_dr_steps,
+
+        "dd_epb_steps": dd_epb_steps,
+
+        "dd_pb_steps": dd_pb_steps,
+
+        "dd_pss_steps": dd_pss_steps,
+
+        # -----------------------------------
+        # DISASSEMBLY DEPTH SCORES
+        # -----------------------------------
+
+        "dd_sm": dd_sm,
+
+        "dd_dr": dd_dr,
+
+        "dd_epb": dd_epb,
+
+        "dd_pb": dd_pb,
+
+        "dd_pss": dd_pss,
+
+        # -----------------------------------
+        # FASTENERS
+        # -----------------------------------
+
+        "f_sm": f_sm,
+
+        "f_dr": f_dr,
+
+        "f_eps": f_eps,
+
+        "f_mpb": f_mpb,
+
+        "f_pss": f_pss,
+
+        # -----------------------------------
+        # TOOLS
+        # -----------------------------------
+
+        "t_sm": t_sm,
+
+        "t_dr": t_dr,
+
+        "t_eps": t_eps,
+
+        "t_mpb": t_mpb,
+
+        "t_pss": t_pss,
+
+        # -----------------------------------
+        # REPAIR INFORMATION
+        # -----------------------------------
+
+        "ri_choice": ri_choice,
+
+        # -----------------------------------
+        # SPARE PARTS
+        # -----------------------------------
+
+        "sp_choice": sp_choice,
+
+        # -----------------------------------
+        # CATEGORY SCORES
+        # -----------------------------------
+
+        "dd_score": dd_score,
+
+        "f_score": f_score,
+
+        "t_score": t_score,
+
+        "ri_score": ri_score,
+
+        "sp_score": sp_score,
+
+        # -----------------------------------
+        # WEIGHTED CONTRIBUTIONS
+        # -----------------------------------
+
+        "dd_contribution": dd_contribution,
+
+        "f_contribution": f_contribution,
+
+        "t_contribution": t_contribution,
+
+        "ri_contribution": ri_contribution,
+
+        "sp_contribution": sp_contribution,
+
+        # -----------------------------------
+        # FINAL RESULT
+        # -----------------------------------
+
         "repairability_score":
             repairability_score,
 
         "repairability_grade":
             repairability_grade,
 
-        "dd_score":
-            dd_score,
-
-        "f_score":
-            f_score,
-
-        "t_score":
-            t_score,
-
-        "ri_score":
-            ri_score,
-
-        "sp_score":
-            sp_score,
-
     }
 
-    st.success(
-        "Repairability assessment saved."
-    )
-
+# =====================================================
+# EXPORT REPAIRABILITY ASSESSMENT
+# =====================================================
 
 repairability_data = st.session_state.get(
     "repairability_assessment"
@@ -691,16 +777,359 @@ repairability_data = st.session_state.get(
 
 if repairability_data:
 
-    st.write(
-        "Score:",
-        repairability_data[
-            "repairability_score"
-        ]
-    )
+    st.header("📊 Export")
 
-    st.write(
-        "Grade:",
-        repairability_data[
-            "repairability_grade"
-        ]
+    excel_buffer = BytesIO()
+
+    with pd.ExcelWriter(
+        excel_buffer,
+        engine="openpyxl"
+    ) as writer:
+
+        # =================================================
+        # SUMMARY
+        # =================================================
+
+        summary_df = pd.DataFrame(
+
+            [
+
+                ["Repairability Grade",
+                 repairability_data["repairability_grade"]],
+
+                ["Repairability Score",
+                 round(
+                     repairability_data["repairability_score"],
+                     2
+                 )],
+
+                ["Disassembly Depth Score",
+                 round(
+                     repairability_data["dd_score"],
+                     2
+                 )],
+
+                ["Fastener Score",
+                 round(
+                     repairability_data["f_score"],
+                     2
+                 )],
+
+                ["Tool Score",
+                 round(
+                     repairability_data["t_score"],
+                     2
+                 )],
+
+                ["Repair Information Score",
+                 round(
+                     repairability_data["ri_score"],
+                     2
+                 )],
+
+                ["Spare Parts Score",
+                 round(
+                     repairability_data["sp_score"],
+                     2
+                 )],
+
+            ],
+
+            columns=[
+                "Metric",
+                "Value"
+            ]
+
+        )
+
+        summary_df.to_excel(
+
+            writer,
+
+            sheet_name="Summary",
+
+            index=False
+
+        )
+
+        # =================================================
+        # DISASSEMBLY DEPTH
+        # =================================================
+
+        dd_df = pd.DataFrame(
+
+            [
+
+                [
+
+                    "Suction Motor",
+
+                    repairability_data["dd_sm_steps"],
+
+                    repairability_data["dd_sm"]
+
+                ],
+
+                [
+
+                    "Dust Receptacle",
+
+                    repairability_data["dd_dr_steps"],
+
+                    repairability_data["dd_dr"]
+
+                ],
+
+                [
+
+                    "Main Electronic Power Board",
+
+                    repairability_data["dd_epb_steps"],
+
+                    repairability_data["dd_epb"]
+
+                ],
+
+                [
+
+                    "Electromechanical Power Button",
+
+                    repairability_data["dd_pb_steps"],
+
+                    repairability_data["dd_pb"]
+
+                ],
+
+                [
+
+                    "Power Supply System",
+
+                    repairability_data["dd_pss_steps"],
+
+                    repairability_data["dd_pss"]
+
+                ],
+
+            ],
+
+            columns=[
+
+                "Component",
+
+                "Disassembly Steps",
+
+                "Score"
+
+            ]
+
+        )
+
+        dd_df.to_excel(
+
+            writer,
+
+            sheet_name="Disassembly Depth",
+
+            index=False
+
+        )
+
+        # =================================================
+        # FASTENERS
+        # =================================================
+
+        fastener_df = pd.DataFrame(
+
+            [
+
+                [
+
+                    "Suction Motor",
+
+                    repairability_data["f_sm"]
+
+                ],
+
+                [
+
+                    "Dust Receptacle",
+
+                    repairability_data["f_dr"]
+
+                ],
+
+                [
+
+                    "Main Electronic Power Board",
+
+                    repairability_data["f_eps"]
+
+                ],
+
+                [
+
+                    "Electromechanical Power Button",
+
+                    repairability_data["f_mpb"]
+
+                ],
+
+                [
+
+                    "Power Supply System",
+
+                    repairability_data["f_pss"]
+
+                ],
+
+            ],
+
+            columns=[
+
+                "Component",
+
+                "Assessment"
+
+            ]
+
+        )
+
+        fastener_df.to_excel(
+
+            writer,
+
+            sheet_name="Fasteners",
+
+            index=False
+
+        )
+
+        # =================================================
+        # TOOLS
+        # =================================================
+
+        tools_df = pd.DataFrame(
+
+            [
+
+                [
+
+                    "Suction Motor",
+
+                    repairability_data["t_sm"]
+
+                ],
+
+                [
+
+                    "Dust Receptacle",
+
+                    repairability_data["t_dr"]
+
+                ],
+
+                [
+
+                    "Main Electronic Power Board",
+
+                    repairability_data["t_eps"]
+
+                ],
+
+                [
+
+                    "Electromechanical Power Button",
+
+                    repairability_data["t_mpb"]
+
+                ],
+
+                [
+
+                    "Power Supply System",
+
+                    repairability_data["t_pss"]
+
+                ],
+
+            ],
+
+            columns=[
+
+                "Component",
+
+                "Assessment"
+
+            ]
+
+        )
+
+        tools_df.to_excel(
+
+            writer,
+
+            sheet_name="Tools",
+
+            index=False
+
+        )
+
+        # =================================================
+        # INFORMATION
+        # =================================================
+
+        info_df = pd.DataFrame(
+
+            [
+
+                [
+
+                    "Repair Information",
+
+                    repairability_data["ri_choice"]
+
+                ],
+
+                [
+
+                    "Spare Parts Availability",
+
+                    repairability_data["sp_choice"]
+
+                ],
+
+            ],
+
+            columns=[
+
+                "Category",
+
+                "Assessment"
+
+            ]
+
+        )
+
+        info_df.to_excel(
+
+            writer,
+
+            sheet_name="Information",
+
+            index=False
+
+        )
+
+    st.download_button(
+
+        label="📊 Download Repairability Assessment",
+
+        data=excel_buffer.getvalue(),
+
+        file_name="Repairability_Assessment.xlsx",
+
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+
+        use_container_width=True
+
     )
