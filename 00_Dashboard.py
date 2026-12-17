@@ -1879,7 +1879,11 @@ if repairability_data:
 
         st.metric(
             "Repairability Score",
-            f"{repairability_score:.2f}"
+            (
+                f"{repairability_score:.2f}"
+                if isinstance(repairability_score, (int, float))
+                else "Not assessed"
+            )
         )
 
     with c2:
@@ -2366,7 +2370,7 @@ st.divider()
 
 st.info(
     """
-    Version 1.1.5 | Last updated: 2026-12-11
+    Version 1.1.6 | Last updated: 2026-12-17
 
     Author: CS
     """
