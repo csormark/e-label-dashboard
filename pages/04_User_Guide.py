@@ -129,7 +129,8 @@ Enter the Track Model information:
 - Cleaner Category
 - Nozzle Width
 - Maintenance Power
-- DCPM Power
+- General Electric Losses Carpet
+- General Electric Losses Hard Floor
 - Battery Efficiency
 - Charger Efficiency
 - Carpet Performance

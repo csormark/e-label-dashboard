@@ -78,7 +78,9 @@ def create_pdf_report(
 
     maintenance_power,
 
-    dcpm_power,
+    general_electric_losses_carpet,
+
+    general_electric_losses_hardfloor,
 
     battery_efficiency,
 
@@ -334,6 +336,7 @@ def create_pdf_report(
             ("ALIGN", (0, 0), (1, 0), "CENTER"),
         ])
     )
+
     power_data = [
         ["Parameter", "Value"],
 
@@ -344,16 +347,20 @@ def create_pdf_report(
 
         ["MFU Carpet", f"{mfu_carpet:.0f} W"],
         ["Nozzle Carpet", f"{nozzle_carpet:.0f} W"],
+        [
+            "Electric Losses Carpet",
+            f"{general_electric_losses_carpet:.0f} W"
+        ],
 
         ["", ""],
 
         ["MFU Hard Floor", f"{mfu_hardfloor:.0f} W"],
         ["Nozzle Hard Floor", f"{nozzle_hardfloor:.0f} W"],
-
-        ["", ""],
-
-        ["DCPM Power", f"{dcpm_power:.0f} W"],
-]
+        [
+            "Electric Losses Hard Floor",
+            f"{general_electric_losses_hardfloor:.0f} W"
+        ],
+    ]
 
     power_table = Table(
         power_data,

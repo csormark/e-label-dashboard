@@ -794,7 +794,11 @@ def build_track_model():
 
             "nozzle_width": nozzle_width,
             "maintenance_power": maintenance_power,
-            "dcpm_power": dcpm_power,
+            "general_electric_losses_carpet":
+                general_electric_losses_carpet,
+
+            "general_electric_losses_hardfloor":
+                general_electric_losses_hardfloor,
 
             "battery_efficiency": battery_efficiency,
             "charger_efficiency": charger_efficiency,
@@ -882,7 +886,10 @@ init_state(
 init_state("nozzle_width", 250)
 
 init_state("maintenance_power", 0.3)
-init_state("dcpm_power", 10)
+
+init_state("general_electric_losses_carpet", 10)
+
+init_state("general_electric_losses_hardfloor", 10)
 
 init_state("battery_efficiency", 0.90)
 init_state("charger_efficiency", 0.90)
@@ -1048,7 +1055,11 @@ with st.expander(
     expanded=True
 ):
 
-    c1, c2, c3 = st.columns(3)
+    c1, c2 = st.columns(2)
+
+    # -----------------------------------
+    # LEFT COLUMN
+    # -----------------------------------
 
     with c1:
 
@@ -1057,8 +1068,6 @@ with st.expander(
             step=1,
             key="nozzle_width"
         )
-
-    with c2:
 
         if power_type == "Cordless":
 
@@ -1078,13 +1087,24 @@ with st.expander(
                 disabled=True
             )
 
-    with c3:
+    # -----------------------------------
+    # RIGHT COLUMN
+    # -----------------------------------
 
-        dcpm_power = st.number_input(
-            "DCPM Power [W]",
+    with c2:
+
+        general_electric_losses_carpet = st.number_input(
+            "General Electric Losses Carpet [W]",
             step=1,
-            key="dcpm_power",
-            disabled=override_power
+            key="general_electric_losses_carpet",
+            disabled=override_power or not carpet_active
+        )
+
+        general_electric_losses_hardfloor = st.number_input(
+            "General Electric Losses Hard Floor [W]",
+            step=1,
+            key="general_electric_losses_hardfloor",
+            disabled=override_power or not hardfloor_active
         )
 # =====================================================
 # BATTERY
@@ -1173,12 +1193,11 @@ with p1:
     calculated_carpet_power = calculate_power(
         mfu_carpet,
         nozzle_carpet,
-        dcpm_power,
+        general_electric_losses_carpet,
         clogging_carpet,
         charger_efficiency,
         battery_efficiency,
     )
-
     if override_power:
 
         power_carpet = st.number_input(
@@ -1267,12 +1286,11 @@ with p2:
     calculated_hardfloor_power = calculate_power(
         mfu_hardfloor,
         nozzle_hardfloor,
-        dcpm_power,
+        general_electric_losses_hardfloor,
         clogging_hardfloor,
         charger_efficiency,
         battery_efficiency,
     )
-
     if override_power:
 
         power_hardfloor = st.number_input(
@@ -2193,7 +2211,9 @@ if cleaner_category == "General Purpose":
 
         maintenance_power=maintenance_power,
 
-        dcpm_power=dcpm_power,
+        general_electric_losses_carpet=general_electric_losses_carpet,
+
+        general_electric_losses_hardfloor=general_electric_losses_hardfloor,
 
         battery_efficiency=battery_efficiency,
 

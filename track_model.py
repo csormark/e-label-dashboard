@@ -128,108 +128,88 @@ def apply_loaded_inputs():
     loaded = st.session_state.loaded_track_model
 
     if not loaded:
-
         return
 
-    inputs = loaded.get(
-        "inputs",
-        {}
-    )
+    inputs = loaded.get("inputs", {})
+
+    # --------------------------------------
+    # LOAD STANDARD INPUTS
+    # --------------------------------------
 
     for field in [
-
         "power_type",
-
         "cleaner_category",
-
         "nozzle_width",
-
         "maintenance_power",
-
-        "dcpm_power",
-
+        "general_electric_losses_carpet",
+        "general_electric_losses_hardfloor",
         "battery_efficiency",
-
         "charger_efficiency",
-
         "mfu_carpet",
-
         "nozzle_carpet",
-
         "mfu_hardfloor",
-
         "nozzle_hardfloor",
-
         "sound_carpet",
-
         "sound_hardfloor",
-
     ]:
 
         if field in inputs:
+            st.session_state[field] = inputs[field]
 
-            st.session_state[field] = (
-                inputs[field]
-            )
+    # --------------------------------------
+    # BACKWARD COMPATIBILITY
+    # --------------------------------------
+
+    old_dcpm = inputs.get("dcpm_power", 10)
+
+    if "general_electric_losses_carpet" not in inputs:
+        st.session_state[
+            "general_electric_losses_carpet"
+        ] = old_dcpm
+
+    if "general_electric_losses_hardfloor" not in inputs:
+        st.session_state[
+            "general_electric_losses_hardfloor"
+        ] = old_dcpm
+
+    # --------------------------------------
+    # CLOGGING INPUTS
+    # --------------------------------------
 
     if "clogging_carpet" in inputs:
-
-        st.session_state[
-            "clogging_carpet"
-        ] = int(
-            inputs[
-                "clogging_carpet"
-            ]
-            * 100
+        st.session_state["clogging_carpet"] = int(
+            inputs["clogging_carpet"] * 100
         )
 
     if "clogging_hardfloor" in inputs:
-
-        st.session_state[
-            "clogging_hardfloor"
-        ] = int(
-            inputs[
-                "clogging_hardfloor"
-            ]
-            * 100
+        st.session_state["clogging_hardfloor"] = int(
+            inputs["clogging_hardfloor"] * 100
         )
 
-    if "dpu_carpet" in inputs:
+    # --------------------------------------
+    # CARPET PERFORMANCE INPUTS
+    # --------------------------------------
 
-        st.session_state[
-            "dpu_carpet"
-        ] = int(
-            inputs[
-                "dpu_carpet"
-            ]
+    if "dpu_carpet" in inputs:
+        st.session_state["dpu_carpet"] = int(
+            inputs["dpu_carpet"]
         )
 
     if "debris_carpet" in inputs:
-
-        st.session_state[
-            "debris_carpet"
-        ] = int(
-            inputs[
-                "debris_carpet"
-            ]
+        st.session_state["debris_carpet"] = int(
+            inputs["debris_carpet"]
         )
 
-    if "dpu_hardfloor" in inputs:
+    # --------------------------------------
+    # HARD FLOOR PERFORMANCE INPUTS
+    # --------------------------------------
 
-        st.session_state[
-            "dpu_hardfloor"
-        ] = int(
-            inputs[
-                "dpu_hardfloor"
-            ]
+    if "dpu_hardfloor" in inputs:
+        st.session_state["dpu_hardfloor"] = int(
+            inputs["dpu_hardfloor"]
         )
 
     if "debris_hardfloor" in inputs:
-
-        st.session_state[
-            "debris_hardfloor"
-        ] = int(
-            inputs[
-                "debris_hardfloor"
-            ]
+        st.session_state["debris_hardfloor"] = int(
+            inputs["debris_hardfloor"]
         )
